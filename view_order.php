@@ -1,172 +1,148 @@
 <?php
-session_start();
-include 'dbconnect.php';
-include 'navbar.php';
+require_once __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/dbconnect.php';
+
+$name = '';
+$phone = '';
+$error = '';
+$searched = false;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf('view_order.php');
+    $name  = post_text('name');
+    $phone = normalize_phone(post_text('phone'));
+    if ($name === '' || !valid_phone($phone)) {
+        $error = t('Enter the name and phone number you used when you ordered.');
+    } else {
+        $searched = true;
+        $_SESSION['track'] = ['name' => $name, 'phone' => $phone];
+    }
+} elseif (!empty($_SESSION['track']['name']) && !empty($_SESSION['track']['phone'])) {
+    // Right after placing an order, or when coming back in the same session.
+    $name  = $_SESSION['track']['name'];
+    $phone = $_SESSION['track']['phone'];
+    $searched = true;
+}
+
+$orders = [];
+$itemsByOrder = [];
+if ($searched) {
+    $stmt = $conn->prepare('SELECT id, name, address, order_time, status FROM orders WHERE LOWER(name) = LOWER(?) AND phone = ? ORDER BY id DESC LIMIT 20');
+    $stmt->bind_param('ss', $name, $phone);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    while ($row = $result->fetch_assoc()) {
+        $orders[] = $row;
+    }
+    $stmt->close();
+
+    if ($orders) {
+        $ids = implode(',', array_map('intval', array_column($orders, 'id'))); // integers only
+        $result = $conn->query("SELECT order_id, food_name, quantity, price FROM order_items WHERE order_id IN ($ids) ORDER BY iid");
+        while ($row = $result->fetch_assoc()) {
+            $itemsByOrder[(int)$row['order_id']][] = $row;
+        }
+    }
+}
+
+$steps = ['pending', 'processing', 'completed'];
+
+$pageTitle = t('Track your order');
+$active = 'orders';
+include __DIR__ . '/includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-        }
+<section class="page-head">
+    <div class="wrap">
+        <h1><?= te('Track your order') ?></h1>
+        <p><?= te('Enter the name and phone number you gave at checkout.') ?></p>
+    </div>
+</section>
 
-        body {
-            font-family: 'Oswald', sans-serif;
-            color: black;
-            padding-bottom: 20px;
-        }
-        form {
-            background-color: rgba(0, 0, 0, 0.5);
-            padding: 20px;
-            border-radius: 10px;
-            margin: 0 40px;
-            width: 200px;
-            font-weight: 700;
-            font-size: 20px;
-        }
-
-        .form-group {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-        }
-        label {
-            margin-bottom: 5px;
-            font-size: 16px;
-            justify-content:center;
-            margin: 0 auto;
-        }
-        .btn {
-            text-align: right;
-            margin-top: 15px;
-        }
-
-        .btn input[type='submit'] {
-            background-color: #00E5FF;
-            width: 150px;
-            border-radius: 6px;
-            border: none;
-            font-weight: bold;
-            font-size: 15px;
-            cursor: pointer;
-            font-family: 'Oswald', sans-serif;
-            transition: background-color 0.7s ease;
-        }
-
-        .btn input[type="submit"]:hover {
-            background-color: green;
-            color: white;
-        }
-        table {
-            background-color: rgba(0, 0, 0, 0.7);
-            padding: 20px;
-            margin: 35px auto 50px auto;
-            font-family: 'Oswald', sans-serif;
-            text-align: center;
-            border-collapse: collapse;
-            width: 90%;
-            max-width: 900px;
-            color:white;
-        }
-
-        table th {
-            background-color: red;
-            padding: 10px;
-        }
-
-        table td {
-            padding: 10px;
-        }
-
-        tr:nth-child(even) {
-            background-color: rgba(90, 10, 249, 0.2);
-        }
-        h2{
-            margin-top:70px;
-        }
-        
-
-    </style>
-
-</head>
-<body>
-    <h2>Track your Order</h2>
-    <form action="view_order.php" method="POST">
-        <div class="form-group">
-            <label for="name"><input type="text" placeholder="Enter Name" name="name" required></label>
-        </div>
-        <div class="form-group">
-            <label for="phone"><input type="number" placeholder="Enter phone number" name="phone" required></label>
-        </div>
-        <div class="form-group">
-            <div class="btn">
-                <input type="submit" name="submit" value="Check Order">
+<div class="wrap section">
+    <form class="card" method="post" action="view_order.php" style="max-width:44rem">
+        <?= csrf_field() ?>
+        <div class="field-row">
+            <div class="field">
+                <label for="name"><?= te('Name') ?></label>
+                <input type="text" id="name" name="name" value="<?= e($name) ?>" maxlength="100" autocomplete="name" required>
+            </div>
+            <div class="field">
+                <label for="phone"><?= te('Phone number') ?></label>
+                <input type="tel" id="phone" name="phone" value="<?= e($phone) ?>" maxlength="20" inputmode="tel" autocomplete="tel" required>
             </div>
         </div>
+        <?php if ($error): ?><p class="field-error" role="alert"><?= e($error) ?></p><?php endif; ?>
+        <button class="btn btn-dark" type="submit"><?= te('Check order') ?></button>
     </form>
 
-    <?php
-    if(isset($_POST['submit'])){
-        $name=$_POST['name'];
-        $phone=$_POST['phone'];
+    <?php if ($searched && !$orders): ?>
+        <div class="empty" style="margin-top:2rem">
+            <?= icon('bag') ?>
+            <h2><?= te('No orders found') ?></h2>
+            <p><?= te('Check the spelling of your name and use the same phone number you entered at checkout.') ?></p>
+            <a class="btn btn-primary" href="menu.php"><?= te('Browse the menu') ?></a>
+        </div>
+    <?php endif; ?>
 
-        $sql="SELECT o.id, o.name, o.address, o.order_time, o.status, oi.food_name, oi.quantity,oi.price
-        FROM orders o
-        JOIN order_items oi ON o.id=oi.order_id
-        WHERE o.name='$name' AND o.phone='$phone'";
+    <?php if ($orders): ?>
+        <div class="order-list">
+            <?php foreach ($orders as $order): ?>
+                <?php
+                $lines = isset($itemsByOrder[(int)$order['id']]) ? $itemsByOrder[(int)$order['id']] : [];
+                $orderTotal = 0;
+                foreach ($lines as $line) {
+                    $orderTotal += $line['price'] * $line['quantity'];
+                }
+                $pos = array_search($order['status'], $steps, true);
+                ?>
+                <article class="ticket">
+                    <div class="ticket-head">
+                        <span><?= te('Order #{id}', ['{id}' => (int)$order['id']]) ?></span>
+                        <span class="badge badge-<?= e($order['status']) ?>"><?= te(status_label($order['status'])) ?></span>
+                    </div>
+                    <div class="ticket-body">
+                        <div class="order-meta">
+                            <span><?= icon('clock') ?> <?= te('Placed at {time}', ['{time}' => format_order_time($order['order_time'])]) ?></span>
+                            <span><?= icon('pin') ?> <?= e($order['address']) ?></span>
+                        </div>
 
-        $result=mysqli_query($conn,$sql);
-        $num=mysqli_num_rows($result);
-            ?>
-            <table>
-            <tr>
-                <th>Name</th>
-                <th>Address</th>
-                <th>Ordered Time</th>
-                <th>Item</th>
-                <th>Quantity</th>
-                <th>Total</th>
-                <th>Status</th>
-            </tr>
-            <?php
-                if($num>0){       
-                while($row=mysqli_fetch_assoc($result))
-                {
-            ?>
-                <tr>
-                    <td><?php echo $row['name']; ?></td>
-                    <td><?php echo $row['address']; ?></td>
-                    <td><?php echo $row['order_time']; ?></td>
-                    <td><?php echo $row['food_name']; ?></td>
-                    <td><?php echo $row['quantity']; ?></td>
-                    <td><?php echo $row['price']*$row['quantity']; ?></td>
-                    <td><?php echo $row['status']; ?></td>
-                </tr>
-            <?php
-            }
-        }
-        else{
-            ?>
-            <tr>
-                <td colspan=7>No orders found</td>
-            </tr>;
-            <?php
-        }
-        ?>
-        </table>
-        <?php
-        exit();
-    }
-    ?>
-</body>
-</html>
+                        <?php if ($order['status'] === 'cancelled'): ?>
+                            <p class="muted"><?= te('This order was cancelled. Please contact us if you have any questions.') ?></p>
+                        <?php else: ?>
+                            <ol class="progress" aria-label="<?= te('Order progress') ?>">
+                                <?php foreach ($steps as $i => $step): ?>
+                                    <?php
+                                    $state = '';
+                                    if ($order['status'] === 'completed' || ($pos !== false && $i < $pos)) {
+                                        $state = 'done';
+                                    } elseif ($pos !== false && $i === $pos) {
+                                        $state = 'current';
+                                    }
+                                    ?>
+                                    <li class="<?= $state ?>"<?= $state === 'current' ? ' aria-current="step"' : '' ?>><?= te(status_label($step)) ?></li>
+                                <?php endforeach; ?>
+                            </ol>
+                        <?php endif; ?>
+
+                        <?php if ($lines): ?>
+                            <ul class="ticket-lines">
+                                <?php foreach ($lines as $line): ?>
+                                    <li>
+                                        <span><span class="qty"><?= (int)$line['quantity'] ?> &times;</span><?= te($line['food_name']) ?></span>
+                                        <span><?= e(money($line['price'] * $line['quantity'])) ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                            </ul>
+                            <div class="ticket-total"><span><?= te('Total') ?></span><span><?= e(money($orderTotal)) ?></span></div>
+                        <?php else: ?>
+                            <p class="muted"><?= te('No items are recorded for this order.') ?></p>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>

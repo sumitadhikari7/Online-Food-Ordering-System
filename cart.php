@@ -1,87 +1,64 @@
 <?php
-session_start();
-include 'dbconnect.php';
+/* Adds an item to the cart (form posts here from the menu), then returns to the menu. */
+require_once __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/dbconnect.php';
 
-if($_SERVER['REQUEST_METHOD']=='POST'){
-    $foodid=$_POST['food_id'];
-    $quantity=$_POST['quantity'];
-
-    $sql="SELECT * FROM foods where id=$foodid";
-    $result=mysqli_query($conn,$sql);
-    $num=mysqli_fetch_assoc($result);
-    //$num gives food details
-
-    if(!$num){
-        die("Invalid");
-    }
-    $cart_item=[
-        'id'=>$num['id'], //here the same above $num becomes associative array
-        'name'=>$num['name'],
-        'price'=>$num['price'],
-        'quantity'=>$quantity,
-        'photo'=>$num['photo']
-    ];
-
-    if(!isset($_SESSION['cart'])){
-        $_SESSION['cart']=[];
-        // //initialize the cart session variable as empty array,
-        // whenever user visits the site for 1st time.
-
-        //this initializes cart if not set.
-    }
-
-    $found=false;
-    foreach($_SESSION['cart'] as &$item){
-
-        //cart ma vako harek item lai euta euta garera check garxa
-
-        //we used $_SESSION['cart'] here because that's literally
-        // where the data is stored.
-
-        // Go through all items already in the cart and check
-        //  if the one being added matches any of them
-
-        // //reference vayeko bhayera & rakheko
-
-        // //reference ko matlab any change in &$item directly updates real item inside ($_session['cart']) array.
-
-        // normally in foreach we get copy value but 
-        // using reference gives us to work with actual data.
-        if($item['id']==$foodid){
-            if($item['quantity'] + $quantity <=10){
-            //checks if current item in cart has same id
-            //as the customer is trying to select
-            // also checks if the item in cart + the item customer
-            // is trying to add exceeds 10 or not.
-                $item['quantity']+=$quantity;
-            }
-            else{
-                echo "<script>
-                alert('Cannot add more than 10 items')
-                window.location.href='menu.php';
-                </script>";
-                exit();
-            }
-            $found=true;
-            break;
-        }
-    }
-    unset($item); //this breaks the reference.
-    //unset should always be done after using reference in foreach
-
-    if(!$found){ //yedi cart ma item vetiyena bhane
-        $_SESSION['cart'][]=$cart_item;
-    } 
-    //if the item was not found in the cart then adds it as new entry.
-    // [] use garnu ko matlab chai add this item to last of an array vaneko ho 
-    // yedi tyo use garena vane override garera add garxa which is not 
-    // suitable for cart
-    echo "<script>
-    alert('Added to Cart');
-    window.location.href='menu.php';
-    </script>";
-exit();
-
-    exit();
+$back = 'menu.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    redirect($back);
 }
-?>
+
+// Only allow returning to the menu page (keeps its filters).
+$requested = post_text('back');
+if (preg_match('/^menu\.php(\?[A-Za-z0-9%=&+_.~\-]*)?$/', $requested)) {
+    $back = $requested;
+}
+require_csrf($back);
+
+$foodId = filter_var(post_text('food_id'), FILTER_VALIDATE_INT);
+$qty    = filter_var(post_text('quantity'), FILTER_VALIDATE_INT);
+
+if ($foodId < 1 || $qty < 1) {
+    flash('error', t('Choose a quantity of 1 or more.'));
+    redirect($back);
+}
+if ($qty > MAX_QTY) {
+    flash('error', t('You can order up to {max} of each item.', ['{max}' => MAX_QTY]));
+    redirect($back);
+}
+
+$stmt = $conn->prepare('SELECT id, name, price, photo, availability FROM foods WHERE id = ?');
+$stmt->bind_param('i', $foodId);
+$stmt->execute();
+$food = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+
+if (!$food) {
+    flash('error', t('That item is no longer on the menu.'));
+    redirect($back);
+}
+if ($food['availability'] !== 'available') {
+    flash('error', t('{dish} is not available right now.', ['{dish}' => t($food['name'])]));
+    redirect($back);
+}
+
+$cart = (isset($_SESSION['cart']) && is_array($_SESSION['cart'])) ? $_SESSION['cart'] : [];
+$existing = isset($cart[$foodId]) ? (int)$cart[$foodId]['quantity'] : 0;
+
+if ($existing + $qty > MAX_QTY) {
+    flash('error', t('You can order up to {max} of each item. You already have {count} in your cart.',
+        ['{max}' => MAX_QTY, '{count}' => $existing]));
+    redirect($back);
+}
+
+$cart[$foodId] = [
+    'id'       => (int)$food['id'],
+    'name'     => $food['name'],
+    'price'    => (float)$food['price'],
+    'quantity' => $existing + $qty,
+    'photo'    => $food['photo'],
+];
+$_SESSION['cart'] = $cart;
+
+flash('success', t('Added {count} x {dish} to your cart.', ['{count}' => $qty, '{dish}' => t($food['name'])]));
+redirect($back);

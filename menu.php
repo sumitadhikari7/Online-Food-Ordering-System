@@ -1,174 +1,150 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-            font-family: 'Oswald', sans-serif;
-        }
-        .desc{
-            text-align: center;
-            padding: 6rem 0;
-            background: url('https://img.freepik.com/premium-photo/rustic-wood-restaurant-background_87720-46308.jpg');
-            background-repeat: no-repeat;
-            background-position:center center;
-            background-size:cover;
-            color: white;
-            left:0;
-            }
-        .item{
-            background-color: rgba(252, 248, 221, 0.5);
-            border-radius:10px;
-            margin:10px 10px;
-            display:flex;
-            gap:20px;
-            padding:10px;
-        }
-        img{
-            height:100px;
-            width:100px;
-        }
-        input[type='submit']{
-            background-color: aqua;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-            transition: background-color 0.9s ease;
-        }
-        input[type='submit']:hover{
-            background-color: red;
-            color:white;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-        }
-        .footer{
-            background-color: rgba(252, 248, 221, 0.5);
-        }
-        .fcontent{
-            display:flex;
-            margin: 10px 30px;
-        }
-        .fbox{
-            display:flex;
-            flex-direction:column;
-            flex:1;
-        }
-        .fbox h3{
-            color:red;
-        }
-        .scontent{
-            display:flex;
-            justify-content: flex-end;
-            gap:150px;
-            width: 45%;
-        }
-        .copy{
-            text-align:center;
-        }
-        .fbox a{
-            text-decoration:none;
-            color:green;
-        }
-        .fbox a:hover{
-            color:blue;
-        }
-        h2{
-            color:aqua;
-        }
-        
-        .item {
-            transition: transform 0.3s ease;
-        }
+<?php
+require_once __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/dbconnect.php';
 
-        .item:hover {
-            transform: scale(1.02);
-        }
-        
+$cat = (isset($_GET['cat']) && is_string($_GET['cat'])) ? $_GET['cat'] : '';
+if (!in_array($cat, CATEGORIES, true)) {
+    $cat = '';
+}
+$q = (isset($_GET['q']) && is_string($_GET['q'])) ? trim($_GET['q']) : '';
+preg_match('/^.{0,60}/su', $q, $queryText);
+$q = $queryText[0] ?? '';
 
-    </style>
-</head>
-<body>
-    <?php
-    include 'dbconnect.php';
-    include 'navbar.php'; 
-    ?>
-    <section class="desc">
-        <h2>Menu Items</h2>
-    </section>
-    <?php
+$sql = 'SELECT id, name, description, price, photo, availability, category FROM foods WHERE 1 = 1';
+$types = '';
+$params = [];
+if ($cat === 'Specials') {
+    $sql .= " AND (category = 'Specials' OR category = '')";
+} elseif ($cat !== '') {
+    $sql .= ' AND category = ?';
+    $types .= 's';
+    $params[] = $cat;
+}
+if ($q !== '' && $siteLanguage === 'en') {
+    $sql .= ' AND (name LIKE ? OR description LIKE ?)';
+    $like = '%' . addcslashes($q, '%_\\') . '%';
+    $types .= 'ss';
+    $params[] = $like;
+    $params[] = $like;
+}
+$sql .= " ORDER BY (availability = 'available') DESC, id ASC";
 
-    $sql="SELECT * FROM foods";
-    $result=mysqli_query($conn,$sql);
-    $num=mysqli_num_rows($result);
+$stmt = $conn->prepare($sql);
+if ($params) {
+    $stmt->bind_param($types, ...$params);
+}
+$stmt->execute();
+$result = $stmt->get_result();
 
-    if($num>0){
-        while($row = mysqli_fetch_assoc($result))
-        {
-    ?>
-    <div class="item">
-        <img src="admin/<?php echo $row['photo'];?>" alt="">
-        <div class="details">
-            <h3><?php echo $row['name'];?></h3>
-            <?php
-            $statuscolor= $row['availability']== 'available' ? 'green':'red';
-            ?>
-            Status: <strong style="color:<?php echo $statuscolor?>"><?php echo $row['availability'];?></strong>
-            <p><?php echo $row['description'];?></p>
-            <div class="price">
-                <h4>&#8377; <?php echo $row['price'];?></h4>
-            </div>
-            <form action="cart.php" method="POST">
-                <input type="hidden" name="food_id" value="<?php echo $row['id'];?>">
-                <input type="number" name="quantity" min="1" max="10" required>
-                <input type="submit" value="Add to Cart" <?php if ($row['availability']=='not available') echo 'disabled';?>>
-            </form>
-        </div>
-    </div>
-
-    </div>
-
-    <?php
+$groups = array_fill_keys(CATEGORIES, []);
+$found = 0;
+while ($row = $result->fetch_assoc()) {
+    if ($q !== '' && $siteLanguage === 'ne') {
+        $description = (string)$row['description'];
+        if (stripos($row['name'], $q) === false && stripos($description, $q) === false
+            && stripos(t($row['name']), $q) === false && stripos(t($description), $q) === false) {
+            continue;
         }
     }
-    ?>
-    <footer class="footer">
-        <div class="fcontent">
-            <div class="fbox">
-            <h3>FoodZone</h3>
-            <p>Fast and Fresh Delicious Meals</p>
+    $groups[food_category($row)][] = $row;
+    $found++;
+}
+$stmt->close();
+
+$counts = category_counts($conn);
+$filtered = ($cat !== '' || $q !== '');
+$back = 'menu.php' . ($filtered ? '?' . http_build_query(array_filter(['cat' => $cat, 'q' => $q], 'strlen')) : '');
+
+$pageTitle = t('Menu');
+$active = 'menu';
+$metaDescription = t('Our menu') . ' - ' . SITE_NAME;
+include __DIR__ . '/includes/header.php';
+?>
+
+<section class="page-head">
+    <div class="wrap">
+        <h1><?= te('Our menu') ?></h1>
+        <p><?= te('Freshly made, ready to be on its way to you.') ?></p>
+    </div>
+</section>
+
+<div class="wrap">
+    <div class="toolbar">
+        <nav class="chips" aria-label="<?= te('Menu categories') ?>">
+            <a class="chip<?= $cat === '' ? ' is-active' : '' ?>" href="menu.php<?= $q !== '' ? '?q=' . urlencode($q) : '' ?>"<?= $cat === '' ? ' aria-current="true"' : '' ?>><?= te('All') ?></a>
+            <?php foreach ($counts as $name => $total): ?>
+                <?php if ($total > 0): ?>
+                    <a class="chip<?= $cat === $name ? ' is-active' : '' ?>"
+                       href="menu.php?<?= e(http_build_query(array_filter(['cat' => $name, 'q' => $q], 'strlen'))) ?>"
+                       <?= $cat === $name ? 'aria-current="true"' : '' ?>><?= te($name) ?></a>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </nav>
+
+        <form class="search" method="get" action="menu.php" role="search">
+            <?php if ($cat !== ''): ?><input type="hidden" name="cat" value="<?= e($cat) ?>"><?php endif; ?>
+            <label class="visually-hidden" for="q"><?= te('Search the menu') ?></label>
+            <?= icon('search') ?>
+            <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="<?= te('Search the menu') ?>" maxlength="60" autocomplete="off">
+        </form>
+    </div>
+
+    <?php if ($filtered): ?>
+        <p class="muted">
+            <?= te($found === 1 ? '{count} dish found' : '{count} dishes found', ['{count}' => $found]) ?><?= $q !== '' ? te(' for “{query}”', ['{query}' => $q]) : '' ?><?= $cat !== '' ? te(' in {category}', ['{category}' => t($cat)]) : '' ?>.
+            <a href="menu.php"><?= te('Clear filters') ?></a>
+        </p>
+    <?php endif; ?>
+
+    <?php if ($found === 0): ?>
+        <div class="empty" style="margin-top:1.5rem">
+            <?= icon('utensils') ?>
+            <h2><?= te('Nothing matches yet') ?></h2>
+            <p><?= te($filtered ? 'Try a different search or category.' : 'The menu is being prepared. Please check back soon.') ?></p>
+            <?php if ($filtered): ?><a class="btn btn-dark" href="menu.php"><?= te('Show the full menu') ?></a><?php endif; ?>
         </div>
-            <div class="scontent">
-                <div class="fbox">
-                    <h3>Location</h3>
-                    <p>Kathmandu, Nepal</p>
-                    <p>Email: foodzone@gmail.com</p>
-                    <p>Phone: +977-1233456789</p>
-                </div>
-                <div class="fbox">
-                    <h3>Quick Links</h3>
-                    <ul>
-                        <li><a href="index.php">Home</a></li>
-                        <li><a href="menu.php">Menu</a></li>
-                        <li><a href="contact.php">Contact</a></li>
-                        <li><a href="about.php">About Us</a></li>
-                    </ul>
-                </div>
-        </div>
-        </div>
-        <div class="copy">
-            <p>&copy; 2025 FoodZone. All rights reserved</p>
-        </div>
-    </footer>
-</body>
-</html>
+    <?php endif; ?>
+
+    <?php foreach ($groups as $groupName => $dishes): ?>
+        <?php if (!$dishes) { continue; } ?>
+        <section class="menu-group" aria-labelledby="cat-<?= e(strtolower(str_replace(' ', '-', $groupName))) ?>">
+            <h2 id="cat-<?= e(strtolower(str_replace(' ', '-', $groupName))) ?>"><?= te($groupName) ?> <small><?= count($dishes) ?></small></h2>
+            <div class="dish-grid">
+                <?php foreach ($dishes as $dish): ?>
+                    <?php
+                    $out = $dish['availability'] !== 'available';
+                    $dishLabel = ['{dish}' => t($dish['name'])];
+                    ?>
+                    <article class="dish<?= $out ? ' is-out' : '' ?>">
+                        <div class="dish-photo">
+                            <?= food_photo($dish['photo']) ?>
+                            <?php if ($out): ?><span class="badge-out"><?= te('Sold out') ?></span><?php endif; ?>
+                        </div>
+                        <div class="dish-body">
+                            <h3><?= te($dish['name']) ?></h3>
+                            <?php if (trim((string)$dish['description']) !== ''): ?>
+                                <p class="dish-desc"><?= te($dish['description']) ?></p>
+                            <?php endif; ?>
+                            <div class="dish-foot">
+                                <span class="price"><?= e(money($dish['price'])) ?></span>
+                                <form class="add-form" action="cart.php" method="post">
+                                    <?= csrf_field() ?>
+                                    <input type="hidden" name="food_id" value="<?= (int)$dish['id'] ?>">
+                                    <input type="hidden" name="back" value="<?= e($back) ?>">
+                                    <div class="stepper">
+                                        <button type="button" data-step="-1" aria-label="<?= te('One less {dish}', $dishLabel) ?>"<?= $out ? ' disabled' : '' ?>><?= icon('minus') ?></button>
+                                        <input type="number" name="quantity" value="1" min="1" max="<?= (int)MAX_QTY ?>" inputmode="numeric" aria-label="<?= te('Quantity of {dish}', $dishLabel) ?>"<?= $out ? ' disabled' : '' ?>>
+                                        <button type="button" data-step="1" aria-label="<?= te('One more {dish}', $dishLabel) ?>"<?= $out ? ' disabled' : '' ?>><?= icon('plus') ?></button>
+                                    </div>
+                                    <button class="btn btn-primary btn-sm" type="submit"<?= $out ? ' disabled' : '' ?>><?= te($out ? 'Unavailable' : 'Add to cart') ?></button>
+                                </form>
+                            </div>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        </section>
+    <?php endforeach; ?>
+</div>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
