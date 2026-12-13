@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/storefront.php';
 require_once __DIR__ . '/dbconnect.php';
+require_once __DIR__ . '/includes/live_orders.php';
 
 $cart = sync_cart($conn);
 if (!$cart) {
@@ -56,7 +57,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             unset($_SESSION['cart']);
             $_SESSION['track'] = ['name' => $old['name'], 'phone' => $old['phone']];
+            unset($_SESSION['tracked_order_ids']);
             flash('success', t('Order #{id} placed. We will start preparing it right away.', ['{id}' => $orderId]));
+            session_write_close();
+            publish_order_change($orderId);
             redirect('view_order.php');
         } catch (mysqli_sql_exception $ex) {
             $conn->rollback();

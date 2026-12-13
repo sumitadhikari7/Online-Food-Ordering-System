@@ -1,2 +1,3 @@
 /.dist/
 /includes/hosting-config.php
+/includes/live-orders-config.php
