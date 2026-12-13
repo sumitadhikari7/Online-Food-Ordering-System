@@ -101,8 +101,8 @@
   });
 
   /* Auto-submit selects: <select data-autosubmit> */
-  [].forEach.call(doc.querySelectorAll('[data-autosubmit]'), function (el) {
-    el.addEventListener('change', function () { el.form.submit(); });
+  doc.addEventListener('change', function (event) {
+    if (event.target.matches('[data-autosubmit]')) event.target.form.submit();
   });
 
   /* Stop double submits on important forms: <form data-once> */

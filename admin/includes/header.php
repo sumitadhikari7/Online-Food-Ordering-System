@@ -40,7 +40,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
             <?php foreach ($adminNav as $key => $item): ?>
                 <a href="<?= e($item[0]) ?>"<?= $adminActive === $key ? ' class="is-active" aria-current="page"' : '' ?>>
                     <?= icon($item[2]) ?><span><?= e($item[1]) ?></span>
-                    <?php if ($key === 'orders' && $pendingCount > 0): ?><span class="nav-count" title="Pending orders"><?= $pendingCount ?></span><?php endif; ?>
+                    <?php if ($key === 'orders'): ?><span class="nav-count" data-live-pending title="Pending orders"<?= $pendingCount === 0 ? ' hidden' : '' ?>><?= $pendingCount ?></span><?php endif; ?>
                 </a>
             <?php endforeach; ?>
         </nav>
@@ -50,7 +50,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
         </div>
     </aside>
 
-    <?php $flashes = take_flashes(); ?>
+    <?php $flashes = function_exists('live_order_refresh_request') && live_order_refresh_request() ? [] : take_flashes(); ?>
     <?php if ($flashes): ?>
         <div class="toasts" role="status" aria-live="polite">
             <?php foreach ($flashes as $f): ?>

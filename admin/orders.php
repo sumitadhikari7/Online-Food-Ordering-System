@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/live_orders.php';
+header('Cache-Control: no-store');
+$liveOrderChannels = ['private-admin-orders'];
+$liveOrderPrefix = '../';
 
 $statuses = ['pending', 'processing', 'completed', 'cancelled'];
 
@@ -17,8 +21,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt = $conn->prepare('UPDATE orders SET status = ? WHERE id = ?');
         $stmt->bind_param('si', $status, $orderId);
         $stmt->execute();
+        $changed = $stmt->affected_rows > 0;
         $stmt->close();
         flash('success', 'Order #' . $orderId . ' is now ' . strtolower(status_label($status)) . '.');
+        if ($changed) {
+            session_write_close();
+            publish_order_change($orderId);
+        }
     }
     redirect($self);
 }
@@ -68,6 +77,7 @@ include __DIR__ . '/includes/header.php';
     <h1>Orders</h1>
 </div>
 
+<div data-live-orders data-channels="private-admin-orders" data-pending-count="<?= (int)$counts['pending'] ?>">
 <nav class="chips" aria-label="Filter orders by status">
     <a class="chip<?= $filter === '' ? ' is-active' : '' ?>" href="orders.php">All (<?= array_sum($counts) ?>)</a>
     <?php foreach ($statuses as $s): ?>
@@ -133,5 +143,6 @@ include __DIR__ . '/includes/header.php';
 <?php if (count($orders) === 100): ?>
     <p class="muted" style="margin-top:1rem">Showing the 100 most recent orders.</p>
 <?php endif; ?>
+</div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

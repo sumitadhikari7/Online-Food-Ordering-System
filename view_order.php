@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/storefront.php';
 require_once __DIR__ . '/dbconnect.php';
+require_once __DIR__ . '/includes/live_orders.php';
+header('Cache-Control: no-store');
 
 $name = '';
 $phone = '';
@@ -12,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name  = post_text('name');
     $phone = normalize_phone(post_text('phone'));
     if ($name === '' || !valid_phone($phone)) {
+        unset($_SESSION['track'], $_SESSION['tracked_order_ids']);
         $error = t('Enter the name and phone number you used when you ordered.');
     } else {
         $searched = true;
@@ -45,6 +48,15 @@ if ($searched) {
     }
 }
 
+$liveOrderChannels = null;
+if ($searched) {
+    $trackedIds = array_map('intval', array_column($orders, 'id'));
+    $_SESSION['tracked_order_ids'] = $trackedIds;
+    $liveOrderChannels = array_map(static function ($id) {
+        return 'private-order-' . $id;
+    }, $trackedIds);
+}
+
 $steps = ['pending', 'processing', 'completed'];
 
 $pageTitle = t('Track your order');
@@ -76,6 +88,8 @@ include __DIR__ . '/includes/header.php';
         <button class="btn btn-dark" type="submit"><?= te('Check order') ?></button>
     </form>
 
+    <?php if ($searched): ?>
+    <div data-live-orders data-channels="<?= e(implode(' ', $liveOrderChannels)) ?>">
     <?php if ($searched && !$orders): ?>
         <div class="empty" style="margin-top:2rem">
             <?= icon('bag') ?>
@@ -142,6 +156,8 @@ include __DIR__ . '/includes/header.php';
                 </article>
             <?php endforeach; ?>
         </div>
+    <?php endif; ?>
+    </div>
     <?php endif; ?>
 </div>
 

@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/includes/auth.php';
+require_once __DIR__ . '/../includes/live_orders.php';
+header('Cache-Control: no-store');
+$liveOrderChannels = ['private-admin-orders'];
+$liveOrderPrefix = '../';
 
 $counts = ['pending' => 0, 'processing' => 0, 'completed' => 0, 'cancelled' => 0];
 $result = $conn->query('SELECT status, COUNT(*) AS c FROM orders GROUP BY status');
@@ -30,6 +34,7 @@ include __DIR__ . '/includes/header.php';
     <a class="btn btn-primary btn-sm" href="add_menu.php"><?= icon('plus') ?> Add menu item</a>
 </div>
 
+<div data-live-orders data-channels="private-admin-orders" data-pending-count="<?= (int)$counts['pending'] ?>">
 <div class="stat-grid">
     <a class="stat" href="orders.php">
         <span class="stat-label">Total orders</span>
@@ -86,6 +91,7 @@ include __DIR__ . '/includes/header.php';
             </ul>
         <?php endif; ?>
     </section>
+</div>
 </div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>

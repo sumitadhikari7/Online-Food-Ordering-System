@@ -74,7 +74,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
     </div>
 </header>
 
-<?php $flashes = take_flashes(); ?>
+<?php $flashes = function_exists('live_order_refresh_request') && live_order_refresh_request() ? [] : take_flashes(); ?>
 <?php if ($flashes): ?>
     <div class="toasts" role="status" aria-live="polite">
         <?php foreach ($flashes as $f): ?>
