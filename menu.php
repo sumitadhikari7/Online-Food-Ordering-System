@@ -115,7 +115,7 @@ include __DIR__ . '/includes/header.php';
                     $out = $dish['availability'] !== 'available';
                     $dishLabel = ['{dish}' => t($dish['name'])];
                     ?>
-                    <article class="dish<?= $out ? ' is-out' : '' ?>">
+                    <article id="dish-<?= (int)$dish['id'] ?>" class="dish<?= $out ? ' is-out' : '' ?>">
                         <div class="dish-photo">
                             <?= food_photo($dish['photo']) ?>
                             <?php if ($out): ?><span class="badge-out"><?= te('Sold out') ?></span><?php endif; ?>
