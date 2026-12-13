@@ -1,191 +1,94 @@
 <?php
-include '../dbconnect.php';
+require_once __DIR__ . '/includes/auth.php';
 
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['delete'])) {
-    $id = $_POST['food_id'];
-    $deletesql = "DELETE FROM foods WHERE id = '$id'";
-    mysqli_query($conn, $deletesql);
-    header("Location: edit_menu.php");
-    exit();
-}
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['toggle'])) {
-    $id = $_POST['food_id'];
-    $currentStatus = $_POST['current_status'];
-    if ($currentStatus == 'available') {
-        $newStatus = 'not available';
-    } else {
-        $newStatus = 'available';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf('edit_menu.php');
+    $id = (int)post_text('food_id');
+    $action = post_text('action');
+
+    if ($id > 0 && $action === 'toggle') {
+        $stmt = $conn->prepare("UPDATE foods SET availability = IF(availability = 'available', 'not available', 'available') WHERE id = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $stmt->close();
+        flash('success', 'Availability updated.');
+    } elseif ($id > 0 && $action === 'delete') {
+        try {
+            $stmt = $conn->prepare('DELETE FROM foods WHERE id = ?');
+            $stmt->bind_param('i', $id);
+            $stmt->execute();
+            $stmt->close();
+            flash('success', 'Menu item deleted.');
+        } catch (mysqli_sql_exception $ex) {
+            // Foreign key: the item is part of past orders.
+            flash('error', 'This item is part of past orders, so it cannot be deleted. Mark it as not available instead.');
+        }
     }
-    $updatesql = "UPDATE foods SET availability = '$newStatus' WHERE id = '$id'";
-    mysqli_query($conn, $updatesql);
-    header("Location: edit_menu.php");
-    exit();
+    redirect('edit_menu.php');
 }
+
+$foods = [];
+$result = $conn->query('SELECT id, name, description, price, photo, availability, category FROM foods ORDER BY id DESC');
+while ($row = $result->fetch_assoc()) {
+    $foods[] = $row;
+}
+
+$adminTitle = 'Menu items';
+$adminActive = 'menu';
+include __DIR__ . '/includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-            font-family: 'Oswald', sans-serif;
-        }
-        .desc{
-            text-align: center;
-            padding: 6rem 0;
-            background: url('https://img.freepik.com/premium-photo/rustic-wood-restaurant-background_87720-46308.jpg');
-            background-repeat: no-repeat;
-            background-position:center center;
-            background-size:cover;
-            color: white;
-            left:0;
-            }
-        .item{
-            background-color: rgba(252, 248, 221, 0.5);
-            border-radius:10px;
-            margin:10px 10px;
-            display:flex;
-            gap:20px;
-            padding:10px;
-        }
-        img{
-            height:100px;
-            width:100px;
-        }
-        .delete button{
-            background-color: red;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-            transition: background-color 0.9s ease;
-            color:white;
-            cursor: pointer;
-        }
-        .delete button:hover{
-            background-color: aqua;
-            color:black;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-        }
-        .buttons{
-            display:flex;
-            gap:20px;
-        }
-        .edit button{
-            background-color: green;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-            transition: background-color 0.9s ease;
-            color:white;
-            cursor: pointer;
-        }
-        .edit button:hover{
-            background-color: blue;
-            color:white;
-            font-weight:bold;
-            padding:0 5px;
-            border-radius:10px;
-        }
-        .toggle button {
-            background-color: orange;
-            transition: background-color 0.3s ease;
-            border-radius:10px;
-        }
-        .toggle button:hover {
-            background-color: darkorange;
-        }
-        .item {
-            transition: transform 0.3s ease;
-        }
+<div class="admin-title">
+    <h1>Menu items</h1>
+    <a class="btn btn-primary btn-sm" href="add_menu.php"><?= icon('plus') ?> Add menu item</a>
+</div>
 
-        .item:hover {
-            transform: scale(1.02);
-        }
+<?php if (!$foods): ?>
+    <div class="empty">
+        <?= icon('utensils') ?>
+        <h2>Your menu is empty</h2>
+        <p>Add your first dish so customers can start ordering.</p>
+        <a class="btn btn-primary" href="add_menu.php">Add menu item</a>
+    </div>
+<?php endif; ?>
 
-    </style>
-</head>
-<body>
-    <?php
-    include '../dbconnect.php';
-    include 'navbar.php'; 
-    ?>
-    <section class="desc">
-        <h2>Menu Items</h2>
-    </section>
-    <?php
-
-    $sql="SELECT * FROM foods";
-    $result=mysqli_query($conn,$sql);
-    $num=mysqli_num_rows($result);
-
-    if($num>0){
-        while($row = mysqli_fetch_assoc($result))
-        {
-    ?>
-    <div class="item">
-        <img src="<?php echo $row['photo'];?>" alt="">
-        <div class="details">
-            <h3><?php echo $row['name'];?></h3>
-            <?php
-            $statuscolor=$row['availability']=='available'?'green':'red';
-            ?>
-            <p>Status: <strong style="color:<?php echo $statuscolor; ?>">
-            <?php echo $row['availability']; ?>
-        </strong></p>
-            <p><?php echo $row['description'];?></p>
-            <div class="price">
-                <h4>&#8377; <?php echo $row['price'];?></h4>
+<div class="dish-grid">
+    <?php foreach ($foods as $food): ?>
+        <?php $available = ($food['availability'] === 'available'); ?>
+        <article class="dish<?= $available ? '' : ' is-out' ?>">
+            <div class="dish-photo">
+                <?= food_photo($food['photo'], '', true) ?>
             </div>
-            <div class="buttons">
-                
-                <div class="toggle">
-                    <form method="POST" action="">
-                        <input type="hidden" name="food_id" value="<?php echo $row['id']; ?>">
-                        <input type="hidden" name="current_status" value="<?php echo $row['availability']; ?>">
-                        <button type="submit" name="toggle">
-                            <?php echo $row['availability'] == 'available' ? 'Mark Not Available' : 'Mark Available'; ?>
-                        </button>
-                    </form>
+            <div class="dish-body">
+                <h3><?= e($food['name']) ?></h3>
+                <p class="dish-meta">
+                    <span class="badge badge-<?= $available ? 'available' : 'unavailable' ?>"><?= $available ? 'Available' : 'Not available' ?></span>
+                    <span class="muted"><?= e(food_category($food)) ?></span>
+                </p>
+                <?php if (trim((string)$food['description']) !== ''): ?>
+                    <p class="dish-desc"><?= e($food['description']) ?></p>
+                <?php endif; ?>
+                <div class="dish-foot">
+                    <span class="price"><?= e(money($food['price'])) ?></span>
+                    <div class="admin-actions">
+                        <a class="btn btn-dark btn-sm" href="updt_menu.php?id=<?= (int)$food['id'] ?>"><?= icon('edit') ?> Edit</a>
+                        <form method="post" action="edit_menu.php">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="food_id" value="<?= (int)$food['id'] ?>">
+                            <input type="hidden" name="action" value="toggle">
+                            <button class="btn btn-outline btn-sm" type="submit"><?= $available ? 'Mark sold out' : 'Mark available' ?></button>
+                        </form>
+                        <form method="post" action="edit_menu.php" data-confirm="Delete &quot;<?= e($food['name']) ?>&quot; from the menu?">
+                            <?= csrf_field() ?>
+                            <input type="hidden" name="food_id" value="<?= (int)$food['id'] ?>">
+                            <input type="hidden" name="action" value="delete">
+                            <button class="btn btn-danger btn-sm" type="submit" aria-label="Delete <?= e($food['name']) ?>"><?= icon('trash') ?></button>
+                        </form>
+                    </div>
                 </div>
             </div>
-            <form action="" method="POST" onsubmit="return confirm('Are you sure you want to remove this item?');">
-                <input type="hidden" name="food_id" value="<?php echo $row['id'];?>">
-                <div class="buttons">
-                <div class="delete">
-                    <button type="submit" name="delete">Delete</button>
-                </div>
-            </form>
-            <div class="edit">
-                <form action="updt_menu.php" method="GET" style="display:inline;">
-                    <input type="hidden" name="id" value="<?php echo $row['id']; ?>">
-                    <button type="submit">Edit</button>
-                </form>
-            </div>
+        </article>
+    <?php endforeach; ?>
+</div>
 
-            </div>
-            </form>
-        </div>
-    </div>
-
-    </div>
-
-    <?php
-        }
-    }
-    ?>
-
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>
