@@ -1,145 +1,102 @@
+<?php
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../dbconnect.php';
+
+if (!empty($_SESSION['username'])) {
+    redirect('index.php');
+}
+
+$error = '';
+$user = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf('login.php');
+    $now = time();
+
+    if (!empty($_SESSION['login_lock']) && $_SESSION['login_lock'] > $now) {
+        $error = 'Too many attempts. Try again in ' . ($_SESSION['login_lock'] - $now) . ' seconds.';
+    } else {
+        $user = post_text('username');
+        $pass = (isset($_POST['password']) && is_string($_POST['password'])) ? $_POST['password'] : '';
+        $ok = false;
+        $row = null;
+
+        $stmt = $conn->prepare('SELECT username, password FROM credentials WHERE username = ?');
+        $stmt->bind_param('s', $user);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if ($row) {
+            $hash = $row['password'];
+            if (password_verify($pass, $hash)) {
+                $ok = true;
+            } elseif (strlen($hash) === 32 && ctype_xdigit($hash) && hash_equals(strtolower($hash), md5($pass))) {
+                // Old MD5 password: accept it once and upgrade it to a modern hash.
+                $ok = true;
+                $newHash = password_hash($pass, PASSWORD_DEFAULT);
+                $upgrade = $conn->prepare('UPDATE credentials SET password = ? WHERE username = ?');
+                $upgrade->bind_param('ss', $newHash, $row['username']);
+                $upgrade->execute();
+                $upgrade->close();
+            }
+        }
+
+        if ($ok) {
+            session_regenerate_id(true);
+            $_SESSION['username'] = $row['username'];
+            unset($_SESSION['login_fails'], $_SESSION['login_lock']);
+            redirect('index.php');
+        }
+
+        $fails = (isset($_SESSION['login_fails']) ? (int)$_SESSION['login_fails'] : 0) + 1;
+        $_SESSION['login_fails'] = $fails;
+        if ($fails >= 5) {
+            $_SESSION['login_lock'] = $now + 30;
+            $_SESSION['login_fails'] = 0;
+        }
+        $error = 'Wrong username or password.';
+    }
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin login | <?= e(SITE_NAME) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <style>
-        html, body {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-        }
-
-        body {
-            background-image: url('https://img.freepik.com/premium-photo/romantic-restaurant-sunset_896558-4719.jpg');
-            background-size: cover;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-            background-position: center;
-        }
-
-
-        .main {
-            display: flex;
-            text-align: center;
-            justify-content: center;
-            align-items: center;
-            gap: 40px;
-            padding: 100px 0;
-            border: 2px solid white;
-            height: 100px;
-            width: 600px;
-            margin: 150px 320px;
-            background-color: rgba(0, 0, 0, 0.8);
-       }
-
-        input {
-            width: 250px;
-            height: 30px;
-            margin-bottom: 20px;
-        }
-
-        input[type=submit] {
-            background-color: blue;
-            color: white;
-            cursor: pointer;
-            border: none;
-        }
-
-        .left {
-            background-image: url(chef.png);
-            background-size: cover;
-            background-position: center;
-            text-align: center;
-            width: 500px;
-            height: 300px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            color: black;
-            text-shadow: 0.5px 0.5px 1px rgba(255, 255, 255, 0.5);
-        }
-
-        .left p {
-            padding: 0 15px;
-            font-family: "Ubuntu", sans-serif;
-            font-weight: 700;
-            font-style: normal;
-        }
-
-        .left h3 {
-            margin-bottom: 2px;
-            font-family: 'Oswald', sans-serif;
-            font-size: 37px;
-
-        }
-
-        .right {
-            color: white;
-            padding-right: 20px;
-        }
-
-        .right h2 {
-            font-family: 'Oswald', sans-serif;
-            font-weight: 700;
-            font-style: normal;
-
-        }
-        .right select{
-            background-color:aqua;
-            font-family: 'Oswald', sans-serif;
-            font-weight: 700;
-            height:30px;
-        }
-    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <link rel="stylesheet" href="assets/admin.css">
 </head>
+<body class="login-page">
+    <main class="login-card" id="main">
+        <a class="brand" href="../index.php"><span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?></a>
+        <h1>Admin login</h1>
+        <p class="muted">Sign in to manage orders, the menu and messages.</p>
 
-<body>
-    <form action="" method="POST">
-    <div class="main">
-        <div class="left">
-        </div>
-        <div class="right">
-            <h2>LOGIN</h2>
-            <br>
-            <label for="user"><input type="text" id="user" name="User" placeholder="Username"></label> <br>
-            <label for="password"> <input type="password" id="password" name="Password" placeholder="Password"></label>
-            <br>
-            <input type="submit" value="Login" name="Login">
-            <br>
-        </div>
-    </div>
-    </form>
-<?php
-    session_start();
-    include '../dbconnect.php';
+        <?php foreach (take_flashes() as $f): ?>
+            <p class="field-error" role="status"><?= e($f['msg']) ?></p>
+        <?php endforeach; ?>
+        <?php if ($error): ?><p class="field-error" role="alert"><?= e($error) ?></p><?php endif; ?>
 
-    if(isset($_POST['Login'])){
-        $user=$_POST['User'];
-        $password=md5($_POST['Password']);
-
-        $sql="SELECT * FROM credentials WHERE username='$user' and password='$password'";
-        $result=mysqli_query($conn,$sql);
-        $row=mysqli_fetch_assoc($result);
-        if($row){
-
-            $_SESSION['username']=$user;
-            header("Location:index.php");
-            exit;
-        }else{
-            echo"<script>alert('Invalid credentials')
-            </script>";
-        }
-    }
-        
-?>
-
+        <form method="post" action="login.php" data-once>
+            <?= csrf_field() ?>
+            <div class="field">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" value="<?= e($user) ?>" autocomplete="username" autocapitalize="none" required autofocus>
+            </div>
+            <div class="field">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">Log in</button>
+        </form>
+        <p class="text-center" style="margin:1.25rem 0 0"><a href="../index.php">Back to the website</a></p>
+    </main>
+    <script src="../assets/js/main.js" defer></script>
 </body>
-
 </html>
