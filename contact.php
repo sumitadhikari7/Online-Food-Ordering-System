@@ -1,195 +1,123 @@
 <?php
-include 'dbconnect.php';
-include 'navbar.php';
-?>
-<!DOCTYPE html>
-<html lang="en">
+require_once __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/dbconnect.php';
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    <script src="https://kit.fontawesome.com/4ebcf5dd54.js" crossorigin="anonymous"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', sans-serif;
-            font-family: 'Oswald', sans-serif;
-        }
+$errors = [];
+$old = ['name' => '', 'email' => '', 'subject' => '', 'message' => ''];
 
-        .contact label {
-            padding-left: 15px;
-        }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf('contact.php');
 
-        i {
-            font-size: 25px;
-        }
-
-        #a {
-            margin-top: 35px;
-        }
-        .contact{
-            font-size:15px;
-        }
-        .form input {
-            height: 40px;
-            width: 300px;
-            margin-bottom: 10px;
-
-        }
-
-        button i {
-            font-size: 12px;
-        }
-
-        button {
-            padding: 10px;
-        }
-
-        .social i {
-            color: black;
-            margin-top: 25px;
-        }
-
-        .contact i {
-            margin-right: 2px;
-        }
-        .main{
-            margin-left: 10px;
-        }
-        #c{
-            margin-top:70px;
-            color:red;
-        }
-        .footer{
-            background-color: rgba(252, 248, 221, 0.5);
-        }
-        .fcontent{
-            display:flex;
-            margin: 10px 30px;
-        }
-        .fbox{
-            display:flex;
-            flex-direction:column;
-            flex:1;
-        }
-        .fbox h3{
-            color:red;
-        }
-        .scontent{
-            display:flex;
-            justify-content: flex-end;
-            gap:150px;
-            width: 45%;
-        }
-        .copy{
-            text-align:center;
-        }
-        .fbox a{
-            text-decoration:none;
-            color:green;
-        }
-        .fbox a:hover{
-            color:blue;
-        }
-        
-    </style>
-</head>
-
-<body>
-    <div class="main">
-        <h2 id="c">Contact Us<h2>
-        <div class="contact">
-            <i class="fa-solid fa-location-dot"></i> <label for="ktm">Kathmandu, Nepal</label> <br><br>
-            <i class="fa-solid fa-phone"></i> <label for="phn">Phone: +977-9818385754</label> <br><br>
-            <i class="fa-solid fa-envelope"></i> <label for="mail">Email: sumitadhikari972@gmail.com</label>
-        </div>
-        <form action="" method="POST">
-        <div class="form">
-            <p id="a">Send Us Messages</p>
-            <label for="Name">
-                <input type="text" name="name" id="name" placeholder="Name" required>
-            </label> <br>
-            <label for="email">
-                <input type="email" name="email" id="email" placeholder="Email" required>
-            </label> <br>
-            <label for="Subject">
-                <input type="text" name="sub" id="sub" placeholder="Subject" required>
-            </label> <br>
-            <label for="Message">
-                <input type="text" name="message" id="message" placeholder="Message" required>
-            </label>
-            <br>
-            <button type="submit" name="submit"><i class="fa-solid fa-paper-plane"></i> SEND MESSAGE</button>
-            <br><br>
-            </form>
-            <div class="social">
-                <i class="fa-brands fa-square-facebook"></i>
-                <i class="fa-brands fa-square-instagram"></i>
-                <i class="fa-brands fa-square-snapchat"></i>
-                <i class="fa-brands fa-square-twitter"></i>
-                <i class="fa-brands fa-square-pinterest"></i>
-            </div>
-        </div>
-    </div>
-<footer class="footer">
-  <div class="fcontent">
-    <div class="fbox">
-      <h3>FoodZone</h3>
-      <p>Fast and Fresh Delicious Meals</p>
-    </div>
-    <div class="scontent">
-    <div class="fbox">
-      <h3>Location</h3>
-      <p>Kathmandu, Nepal</p>
-      <p>Email: foodzone@gmail.com</p>
-      <p>Phone: +977-1233456789</p>
-    </div>
-    <div class="fbox">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a href="index.php">Home</a></li>
-        <li><a href="menu.php">Menu</a></li>
-        <li><a href="contact.php">Contact</a></li>
-        <li><a href="about.php">About Us</a></li>
-      </ul>
-    </div>
-  </div>
-  </div>
-  <div class="copy">
-    <p>&copy; 2025 FoodZone. All rights reserved</p>
-  </div>
-</footer>
-    <?php
-    if(isset($_POST['submit'])){
-        $name=$_POST['name'];
-        $email=$_POST['email'];
-        $subject=$_POST['sub'];
-        $message=$_POST['message'];
-
-        $sql = "INSERT INTO contact (name, email, subject, message) 
-        VALUES ('$name', '$email', '$subject', '$message')";
-
-        $result=mysqli_query($conn,$sql);
-
-        if($result){
-            echo "<script>
-        alert('Message successfully sent')
-        window.location.href='index.php'
-        </script>";
-    }else{
-        echo "<script>
-        alert('Error in inserting records')
-        </script>";
+    // Hidden "website" field: real people leave it empty, spam bots fill it in.
+    if (post_text('website') !== '') {
+        flash('success', t('Thanks! Your message has been sent.'));
+        redirect('contact.php');
     }
-        }
-    ?>
-</body>
 
-</html>
+    $old['name']    = post_text('name');
+    $old['email']   = post_text('email');
+    $old['subject'] = post_text('subject');
+    $old['message'] = post_text('message');
+
+    if (string_length($old['name']) < 2 || string_length($old['name']) > 100) {
+        $errors['name'] = t('Enter your name (2 to 100 characters).');
+    }
+    if (!filter_var($old['email'], FILTER_VALIDATE_EMAIL) || string_length($old['email']) > 255) {
+        $errors['email'] = t('Enter a valid email address.');
+    }
+    if (string_length($old['subject']) < 3 || string_length($old['subject']) > 255) {
+        $errors['subject'] = t('Enter a subject (3 to 255 characters).');
+    }
+    if (string_length($old['message']) < 5 || string_length($old['message']) > 255) {
+        $errors['message'] = t('Write a message between 5 and 255 characters.');
+    }
+
+    if (!$errors) {
+        try {
+            $stmt = $conn->prepare('INSERT INTO contact (name, email, subject, message) VALUES (?, ?, ?, ?)');
+            $stmt->bind_param('ssss', $old['name'], $old['email'], $old['subject'], $old['message']);
+            $stmt->execute();
+            $stmt->close();
+            flash('success', t('Thanks! Your message has been sent.'));
+            redirect('contact.php');
+        } catch (mysqli_sql_exception $ex) {
+            $errors['form'] = t('We could not send your message. Please try again in a moment.');
+        }
+    }
+}
+
+$pageTitle = t('Contact');
+$active = 'contact';
+$metaDescription = t('Contact us') . ' - ' . SITE_NAME;
+include __DIR__ . '/includes/header.php';
+?>
+
+<section class="page-head">
+    <div class="wrap">
+        <h1><?= te('Contact us') ?></h1>
+        <p><?= te('Questions, feedback or a problem with an order? We read every message.') ?></p>
+    </div>
+</section>
+
+<div class="wrap section">
+    <div class="two-col contact-grid">
+        <section class="card">
+            <h2><?= te('Reach us') ?></h2>
+            <ul class="info-list">
+                <li>
+                    <span class="info-icon"><?= icon('pin') ?></span>
+                    <div><strong><?= te('Address') ?></strong><?= te(SITE_ADDRESS) ?></div>
+                </li>
+                <li>
+                    <span class="info-icon"><?= icon('phone') ?></span>
+                    <div><strong><?= te('Phone') ?></strong><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', SITE_PHONE)) ?>"><?= e(SITE_PHONE) ?></a></div>
+                </li>
+                <li>
+                    <span class="info-icon"><?= icon('mail') ?></span>
+                    <div><strong><?= te('Email') ?></strong><a href="mailto:<?= e(SITE_EMAIL) ?>"><?= e(SITE_EMAIL) ?></a></div>
+                </li>
+            </ul>
+        </section>
+
+        <form class="card" method="post" action="contact.php" data-once>
+            <h2><?= te('Send us a message') ?></h2>
+            <?= csrf_field() ?>
+            <div class="trap" aria-hidden="true">
+                <label for="website"><?= te('Leave this field empty') ?></label>
+                <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+            </div>
+
+            <?php if (isset($errors['form'])): ?><p class="field-error" role="alert"><?= e($errors['form']) ?></p><?php endif; ?>
+
+            <div class="field-row">
+                <div class="field<?= isset($errors['name']) ? ' has-error' : '' ?>">
+                    <label for="c-name"><?= te('Your name') ?></label>
+                    <input type="text" id="c-name" name="name" value="<?= e($old['name']) ?>" maxlength="100" autocomplete="name" required<?= isset($errors['name']) ? ' aria-invalid="true" aria-describedby="c-name-error"' : '' ?>>
+                    <?php if (isset($errors['name'])): ?><span class="field-error" id="c-name-error"><?= e($errors['name']) ?></span><?php endif; ?>
+                </div>
+                <div class="field<?= isset($errors['email']) ? ' has-error' : '' ?>">
+                    <label for="c-email"><?= te('Email') ?></label>
+                    <input type="email" id="c-email" name="email" value="<?= e($old['email']) ?>" maxlength="255" autocomplete="email" required<?= isset($errors['email']) ? ' aria-invalid="true" aria-describedby="c-email-error"' : '' ?>>
+                    <?php if (isset($errors['email'])): ?><span class="field-error" id="c-email-error"><?= e($errors['email']) ?></span><?php endif; ?>
+                </div>
+            </div>
+
+            <div class="field<?= isset($errors['subject']) ? ' has-error' : '' ?>">
+                <label for="c-subject"><?= te('Subject') ?></label>
+                <input type="text" id="c-subject" name="subject" value="<?= e($old['subject']) ?>" maxlength="255" required<?= isset($errors['subject']) ? ' aria-invalid="true" aria-describedby="c-subject-error"' : '' ?>>
+                <?php if (isset($errors['subject'])): ?><span class="field-error" id="c-subject-error"><?= e($errors['subject']) ?></span><?php endif; ?>
+            </div>
+
+            <div class="field<?= isset($errors['message']) ? ' has-error' : '' ?>">
+                <label for="c-message"><?= te('Message') ?></label>
+                <textarea id="c-message" name="message" rows="5" maxlength="255" data-counter="c-count" required<?= isset($errors['message']) ? ' aria-invalid="true" aria-describedby="c-message-error"' : '' ?>><?= e($old['message']) ?></textarea>
+                <span class="counter" id="c-count" aria-hidden="true"></span>
+                <?php if (isset($errors['message'])): ?><span class="field-error" id="c-message-error"><?= e($errors['message']) ?></span><?php endif; ?>
+            </div>
+
+            <button class="btn btn-primary" type="submit"><?= icon('send') ?> <?= te('Send message') ?></button>
+        </form>
+    </div>
+</div>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
