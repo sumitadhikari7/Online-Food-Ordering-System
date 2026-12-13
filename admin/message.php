@@ -1,100 +1,60 @@
 <?php
-include '../dbconnect.php';
+require_once __DIR__ . '/includes/auth.php';
 
-$query = "SELECT * FROM contact ORDER BY cid DESC";
-$result = mysqli_query($conn, $query);
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_csrf('message.php');
+    $id = (int)post_text('cid');
+    if ($id > 0) {
+        $stmt = $conn->prepare('DELETE FROM contact WHERE cid = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $stmt->close();
+        flash('success', 'Message deleted.');
+    }
+    redirect('message.php');
+}
 
+$messages = [];
+$result = $conn->query('SELECT cid, name, email, subject, message FROM contact ORDER BY cid DESC');
+while ($row = $result->fetch_assoc()) {
+    $messages[] = $row;
+}
+
+$adminTitle = 'Messages';
+$adminActive = 'messages';
+include __DIR__ . '/includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Contact Messages</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f7f9;
-            margin: 0;
-            padding: 20px;
-        }
+<div class="admin-title">
+    <h1>Messages</h1>
+    <span class="muted"><?= count($messages) ?> total</span>
+</div>
 
-        h2 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 20px;
-        }
+<?php if (!$messages): ?>
+    <div class="empty">
+        <?= icon('message') ?>
+        <h2>No messages yet</h2>
+        <p>Messages sent from the contact page will show up here.</p>
+    </div>
+<?php endif; ?>
 
-        .table-container {
-            max-width: 900px;
-            margin: 0 auto;
-            overflow-x: auto;
-            background: #fff;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
+<div class="msg-list">
+    <?php foreach ($messages as $msg): ?>
+        <article class="card msg">
+            <div class="msg-head">
+                <div>
+                    <h2><?= e($msg['subject']) ?></h2>
+                    <p class="muted"><?= e($msg['name']) ?> &middot; <a href="mailto:<?= e($msg['email']) ?>"><?= e($msg['email']) ?></a></p>
+                </div>
+                <form method="post" action="message.php" data-confirm="Delete this message?">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="cid" value="<?= (int)$msg['cid'] ?>">
+                    <button type="submit" class="btn btn-danger btn-sm"><?= icon('trash') ?> Delete</button>
+                </form>
+            </div>
+            <p class="msg-body"><?= nl2br(e($msg['message'])) ?></p>
+        </article>
+    <?php endforeach; ?>
+</div>
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        table th, table td {
-            padding: 12px 15px;
-            border: 1px solid #ddd;
-            text-align: left;
-        }
-
-        table th {
-            background-color: #007BFF;
-            color: #fff;
-            font-weight: bold;
-        }
-
-        table tr:nth-child(even) {
-            background-color: #f2f2f2;
-        }
-
-        table tr:hover {
-            background-color: #e1f0ff;
-        }
-
-        a.button {
-            display: inline-block;
-            padding: 6px 12px;
-            margin: 2px 0;
-            background-color: #007BFF;
-            color: white;
-            text-decoration: none;
-            border-radius: 4px;
-            transition: 0.2s;
-        }
-
-        a.button:hover {
-            background-color: #0056b3;
-        }
-
-    </style>
-</head>
-<body>
-    <h2>Contact Messages</h2>
-    <table>
-        <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Subject</th>
-            <th>Message</th>
-        </tr>
-        <?php while($row = mysqli_fetch_assoc($result)) { ?>
-        <tr>
-            <td><?= $row['cid'] ?></td>
-            <td><?= htmlspecialchars($row['name']) ?></td>
-            <td><?= htmlspecialchars($row['email']) ?></td>
-            <td><?= htmlspecialchars($row['subject']) ?></td>
-            <td><?= htmlspecialchars($row['message']) ?></td>
-        </tr>
-        <?php } ?>
-    </table>
-</body>
-</html>
+<?php include __DIR__ . '/includes/footer.php'; ?>

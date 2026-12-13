@@ -1,126 +1,137 @@
 <?php
-include '../dbconnect.php';
+require_once __DIR__ . '/includes/auth.php';
+
+$statuses = ['pending', 'processing', 'completed', 'cancelled'];
+
+$filter = (isset($_GET['status']) && is_string($_GET['status']) && in_array($_GET['status'], $statuses, true)) ? $_GET['status'] : '';
+$self = 'orders.php' . ($filter !== '' ? '?status=' . $filter : '');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $order_id = $_POST['order_id'];
-    $status = $_POST['status'];
+    $postedFilter = post_text('filter');
+    $self = 'orders.php' . (in_array($postedFilter, $statuses, true) ? '?status=' . $postedFilter : '');
+    require_csrf($self);
 
-    $sql = "UPDATE orders SET status = '$status' WHERE id = $order_id";
-    mysqli_query($conn, $sql);
+    $orderId = (int)post_text('order_id');
+    $status  = post_text('status');
+    if ($orderId > 0 && in_array($status, $statuses, true)) {
+        $stmt = $conn->prepare('UPDATE orders SET status = ? WHERE id = ?');
+        $stmt->bind_param('si', $status, $orderId);
+        $stmt->execute();
+        $stmt->close();
+        flash('success', 'Order #' . $orderId . ' is now ' . strtolower(status_label($status)) . '.');
+    }
+    redirect($self);
 }
+
+$counts = array_fill_keys($statuses, 0);
+$result = $conn->query('SELECT status, COUNT(*) AS c FROM orders GROUP BY status');
+while ($row = $result->fetch_assoc()) {
+    if (isset($counts[$row['status']])) {
+        $counts[$row['status']] = (int)$row['c'];
+    }
+}
+
+$sql = 'SELECT o.id, o.name, o.phone, o.address, o.order_time, o.status, '
+     . '(SELECT COALESCE(SUM(price * quantity), 0) FROM order_items WHERE order_id = o.id) AS total '
+     . 'FROM orders o';
+if ($filter !== '') {
+    $sql .= ' WHERE o.status = ?';
+}
+$sql .= ' ORDER BY o.id DESC LIMIT 100';
+$stmt = $conn->prepare($sql);
+if ($filter !== '') {
+    $stmt->bind_param('s', $filter);
+}
+$stmt->execute();
+$result = $stmt->get_result();
+$orders = [];
+while ($row = $result->fetch_assoc()) {
+    $orders[] = $row;
+}
+$stmt->close();
+
+$itemsByOrder = [];
+if ($orders) {
+    $ids = implode(',', array_map('intval', array_column($orders, 'id'))); // integers only
+    $result = $conn->query("SELECT order_id, food_name, quantity, price FROM order_items WHERE order_id IN ($ids) ORDER BY iid");
+    while ($row = $result->fetch_assoc()) {
+        $itemsByOrder[(int)$row['order_id']][] = $row;
+    }
+}
+
+$adminTitle = 'Orders';
+$adminActive = 'orders';
+include __DIR__ . '/includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-    
-    <title>Document</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Oswald', sans-serif;
-        }
-        table {
-            background-color: rgba(0, 0, 0, 0.7);
-            padding: 20px;
-            margin: 35px auto 50px auto;
-            font-family: 'Oswald', sans-serif;
-            text-align: center;
-            border-collapse: collapse;
-            width: 90%;
-            max-width: 900px;
-            color:white;
-        }
+<div class="admin-title">
+    <h1>Orders</h1>
+</div>
 
-        table th {
-            background-color: red;
-            padding: 10px;
-        }
+<nav class="chips" aria-label="Filter orders by status">
+    <a class="chip<?= $filter === '' ? ' is-active' : '' ?>" href="orders.php">All (<?= array_sum($counts) ?>)</a>
+    <?php foreach ($statuses as $s): ?>
+        <a class="chip<?= $filter === $s ? ' is-active' : '' ?>" href="orders.php?status=<?= e($s) ?>"><?= e(status_label($s)) ?> (<?= (int)$counts[$s] ?>)</a>
+    <?php endforeach; ?>
+</nav>
 
-        table td {
-            padding: 10px;
-        }
+<?php if (!$orders): ?>
+    <div class="empty" style="margin-top:1rem">
+        <?= icon('bag') ?>
+        <h2>No orders here yet</h2>
+        <p><?= $filter !== '' ? 'No orders have this status right now.' : 'New orders will appear here as soon as customers check out.' ?></p>
+    </div>
+<?php endif; ?>
 
-        tr:nth-child(even) {
-            background-color: rgba(90, 10, 249, 0.2);
-        }
-        select{
-            background-color:green;
-            border-radius:10px;
-            color:white;
-            padding:3px;
-        }
-    </style>
-</head>
-<body>
-    <?php
-    include '../dbconnect.php';
-    include 'navbar.php';
-    ?>
-    <section class="disc">
-        <h1>Ordered Items</h1>
-    </section>
-    <?php
-    $sql="SELECT o.*,order_items.food_name,order_items.quantity,order_items.price
-    FROM orders o
-    JOIN order_items on order_items.order_id=o.id";
-    $result=mysqli_query($conn,$sql);
-    $num=mysqli_num_rows($result);
-    ?>
-    <table border=1>
-        <tr>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Address</th>
-            <th>Order Time</th>
-            <th>Food</th>
-            <th>Quantity</th>
-            <th>Price</th>
-            <th>Status</th>
-        </tr>
-    <?php
+<div class="order-list" style="margin-top:1.25rem">
+    <?php foreach ($orders as $order): ?>
+        <?php $lines = isset($itemsByOrder[(int)$order['id']]) ? $itemsByOrder[(int)$order['id']] : []; ?>
+        <article class="ticket">
+            <div class="ticket-head">
+                <span>Order #<?= (int)$order['id'] ?></span>
+                <span class="badge badge-<?= e($order['status']) ?>"><?= e(status_label($order['status'])) ?></span>
+            </div>
+            <div class="ticket-body">
+                <div class="order-meta">
+                    <span><strong><?= e($order['name']) ?></strong></span>
+                    <span><?= icon('phone') ?> <a href="tel:<?= e($order['phone']) ?>"><?= e($order['phone']) ?></a></span>
+                    <span><?= icon('clock') ?> <?= e(format_order_time($order['order_time'])) ?></span>
+                    <span><?= icon('pin') ?> <?= e($order['address']) ?></span>
+                </div>
 
-    if($num>0){
-        while($row=mysqli_fetch_assoc($result))
-        {
-    ?>
-    <tr>
-    <td><?php echo $row['name']; ?></td>
-    <td><?php echo $row['phone']; ?></td>
-    <td><?php echo $row['address']; ?></td>
-    <td><?php echo $row['order_time']; ?></td>
-    <td><?php echo $row['food_name']; ?></td>
-    <td><?php echo $row['quantity']; ?></td>
-    <td><?php echo $row['price']*$row['quantity']; ?></td>
-    <td>
-        <form action="" method="POST">
-            <input type="hidden" name="order_id" value="<?php echo $row['id']; ?>">
-            <select name="status" onchange="this.form.submit()">
-                <option value="pending" <?php if($row['status'] == 'pending') echo 'selected'; ?>>Pending</option>
-                <option value="processing" <?php if($row['status'] == 'processing') echo 'selected'; ?>>Processing</option>
-                <option value="completed" <?php if($row['status'] == 'completed') echo 'selected'; ?>>Completed</option>
-                <option value="cancelled" <?php if($row['status'] == 'cancelled') echo 'selected'; ?>>Cancelled</option>
-            </select>
-        </form>
-    </td>
-</tr>
+                <?php if ($lines): ?>
+                    <ul class="ticket-lines">
+                        <?php foreach ($lines as $line): ?>
+                            <li>
+                                <span><span class="qty"><?= (int)$line['quantity'] ?> &times;</span><?= e($line['food_name']) ?></span>
+                                <span><?= e(money($line['price'] * $line['quantity'])) ?></span>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="muted">No items are recorded for this order.</p>
+                <?php endif; ?>
 
-<?php
-    
-     }
-}
-else{
-    echo '<tr><td colspan=8>No orders found</td></tr>';
-}
-?>
-</table>
-</body>
-</html>
+                <div class="ticket-total"><span>Total</span><span><?= e(money($order['total'])) ?></span></div>
+
+                <form class="status-form" method="post" action="orders.php">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="order_id" value="<?= (int)$order['id'] ?>">
+                    <input type="hidden" name="filter" value="<?= e($filter) ?>">
+                    <label for="status-<?= (int)$order['id'] ?>">Change status</label>
+                    <select id="status-<?= (int)$order['id'] ?>" name="status" data-autosubmit>
+                        <?php foreach ($statuses as $s): ?>
+                            <option value="<?= e($s) ?>"<?= $order['status'] === $s ? ' selected' : '' ?>><?= e(status_label($s)) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <noscript><button type="submit" class="btn btn-dark btn-sm">Save</button></noscript>
+                </form>
+            </div>
+        </article>
+    <?php endforeach; ?>
+</div>
+<?php if (count($orders) === 100): ?>
+    <p class="muted" style="margin-top:1rem">Showing the 100 most recent orders.</p>
+<?php endif; ?>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
