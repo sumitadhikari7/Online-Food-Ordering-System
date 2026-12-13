@@ -20,6 +20,24 @@ Enable the PHP `mysqli` extension with mysqlnd and start MySQL or MariaDB. On a 
 
 From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000`. Open `http://127.0.0.1:3000/` for the site or `http://127.0.0.1:3000/admin/login.php` for the admin panel.
 
+## Live order updates
+
+Customer tracking, admin orders, and the admin dashboard refresh automatically while visible. They check for changes every 30 seconds when WebSockets are unavailable.
+
+For WebSocket updates on InfinityFree, create a [Pusher Channels Sandbox app](https://pusher.com/channels/pricing/). Enter the values from **App Keys** in a private file at `includes/live-orders-config.php` on the server:
+
+```php
+<?php
+return [
+    'app_id' => 'YOUR_APP_ID',
+    'key' => 'YOUR_APP_KEY',
+    'secret' => 'YOUR_APP_SECRET',
+    'cluster' => 'YOUR_CLUSTER',
+];
+```
+
+Hosts with environment settings can instead use `PUSHER_APP_ID`, `PUSHER_KEY`, `PUSHER_SECRET`, and `PUSHER_CLUSTER`. The PHP host needs cURL to send events. For Apache hosting, restrict direct HTTP access to the `includes` directory as the deployment ZIP's `.htaccess` does. Leave the credentials in your hosting account. The website authorizes private subscriptions and sends only change notifications through Pusher. Order details still come from Bhokluma.
+
 ## Features
 
 **Customers**
