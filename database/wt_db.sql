@@ -3,7 +3,6 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3308
--- Generation Time: Nov 28, 2025 at 06:01 PM
 -- Server version: 10.4.27-MariaDB
 -- PHP Version: 8.0.25
 
@@ -20,6 +19,11 @@ SET time_zone = "+00:00";
 --
 -- Database: `wt_db`
 --
+CREATE DATABASE IF NOT EXISTS `wt_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `wt_db`;
+SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `order_items`, `orders`, `foods`, `credentials`, `contact`;
+SET FOREIGN_KEY_CHECKS = 1;
 
 -- --------------------------------------------------------
 
@@ -90,8 +94,7 @@ INSERT INTO `foods` (`id`, `name`, `description`, `price`, `photo`, `availabilit
 (8, 'Momo', 'Cooked', 199, 'menu/momo.jpg', 'not available', 'Starters'),
 (10, 'Grilled Chicken', 'Have a grilled chicken', 900, 'menu/grilled chicken.jpg', 'available', 'Main Course'),
 (11, 'Fried rice', 'Have a fried rice', 200, 'menu/fried rice.jpg', 'available', 'Starters'),
-(12, 'Biryani', 'Have Biryani', 499, 'menu/biryani.jpg', 'not available', ''),
-(16, 'hgyDF', 'GFYTF', 786, 'menu/_- visual selection (1).png', 'not available', 'Starters');
+(12, 'Biryani', 'Have Biryani', 499, 'menu/biryani.jpg', 'not available', 'Specials');
 
 -- --------------------------------------------------------
 
