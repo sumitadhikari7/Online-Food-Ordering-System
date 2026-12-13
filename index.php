@@ -1,235 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Document</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap" rel="stylesheet">
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Segoe UI', sans-serif;
-      font-family: 'Oswald', sans-serif;
-    }
-    .desc{
-      text-align: center;
-      padding: 6rem 0;
-      background: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092');
-      background-repeat: no-repeat;
-      background-position:center center;
-      background-size:cover;
-      color: white;
-      left:0;
-    }
-    .desc h2{
-      font-size:30px;
-      margin-bottom:15px;
-      color:aqua;
-      background-color: rgba(0, 0, 0, 0.1);
-    }
-    .desc p{
-      background-color: rgba(0, 0, 0, 0.1);
-      width: 250px;
-      display:inline-block;
-      text-align:center;
-      justify-content:center;
-      font-weight:bold;
-      color:red;
-    }
-    .discover a {
-      display: block;
-    }
-    .left-dis{
-      display:flex;
-      flex-direction:column;
-      margin:0 30px;
-    }
-    .left-dis a{
-      background-color: green;
-      text-decoration:none;
-      color:white;
-      width:100px;
-      text-align:center;
-      transition: background-color 0.3s ease;
-      font-weight:bold;
-      height:30px;
-      align-content:center;
-      border-radius:10px;
-    }
-    .left-dis a:hover{
-      background-color:aqua;
-      color:black;
-    }
-    .reviews{
-      margin:0 10px;
-      text-align: center;
-      gap:10px
-    }
-    .reviews h2{
-      margin:bottom:10px;
-      font-size:35px;
-      color:red;
-    }
-    .rcontainer{
-      display:flex;
-      gap:50px;
-      width:800px;
-      align-items:center;
-      justify-content:center;
-      margin: 0 auto;
-    }
-    .review{
-      background-color: rgba(252, 248, 221, 0.5);
-      height:150px;
-      border-radius:30px;
-      padding-top:20px;
-    }
-    .poster {
-        display: flex;
-        gap: 10px;
-        margin:10px 30px 0 10px;
-      }
+<?php
+require_once __DIR__ . '/includes/storefront.php';
+require_once __DIR__ . '/dbconnect.php';
 
-    .poster img {
-        height: 300px;
-        width: 250px;
-      }
+// Up to three available dishes that have a photo, for the hero.
+$hero = [];
+$result = $conn->query("SELECT name, price, photo FROM foods WHERE availability = 'available' ORDER BY id DESC LIMIT 12");
+while ($row = $result->fetch_assoc()) {
+    if (photo_src($row['photo']) !== '') {
+        $hero[] = $row;
+    }
+    if (count($hero) === 3) {
+        break;
+    }
+}
+$counts = category_counts($conn);
 
-    .discover{
-      display:flex;
-      background-color:pink;
-    }
-    .left-dis{
-      display:flex;
-      flex:1;
-    }
-    #img-1{
-      height:400px;
-      width:350px;
-    }
-    .left-dis h2{
-      font-size:50px;
-      color:red;
-    }
-    .scol{
-      display:flex;
-      flex-direction:column;
-      gap:10px;
-      width:250px;
-      padding-bottom:10px;
-    }
-    .fcol{
-      width:350px;
-    }
-    .footer{
-      background-color: rgba(252, 248, 221, 0.5);
-    }
-    .fcontent{
-      display:flex;
-      margin: 10px 30px;
-    }
-    .fbox{
-      display:flex;
-      flex-direction:column;
-      flex:1;
-    }
-    .fbox h3{
-      color:red;
-    }
-    .scontent{
-      display:flex;
-      justify-content: flex-end;
-      gap:150px;
-      width: 45%;
-    }
-    .copy{
-      text-align:center;
-    }
-    .fbox a{
-      text-decoration:none;
-      color:green;
-    }
-    .fbox a:hover{
-      color:blue;
-    }
+$reviews = [
+    ['Cristiano Ronaldo', 'The food was absolutely delicious and the delivery was super quick!'],
+    ['Vinicius Jr.',      'Great service and really tasty dishes. Will order again!'],
+    ['Arda Guler',        'Loved the presentation and the flavors were amazing. 5 stars.'],
+];
 
-  </style>
+$pageTitle = SITE_NAME;
+$active = 'home';
+$metaDescription = SITE_NAME . ' - ' . t('Delicious food, delivered to your door.') . ' ' . t('Browse the menu, order online and track your order.');
+include __DIR__ . '/includes/header.php';
+?>
 
-</head>
-<body>
-  <?php
-  include 'navbar.php';
-  include 'dbconnect.php';
-  ?>
-  <section class="desc">
-    <h2>Delicious Food delivered to your door!</h2>
-    <p>Order now and enjoy your meal</p>
-  </section>
-  <section class="discover">
-    <div class="left-dis">
-      <h2>Discover Great Meals <br> and Beverages.</h2>
-      <a href="menu.php">Check Menu</a>
+<section class="hero">
+    <div class="wrap hero-grid">
+        <div>
+            <h1><?= te('Delicious food, delivered to your door.') ?></h1>
+            <p class="hero-lead"><?= te('Order now and enjoy your meal.') ?></p>
+            <div class="hero-actions">
+                <a class="btn btn-dark" href="menu.php"><?= te('Order now') ?></a>
+                <a class="btn btn-outline" href="view_order.php"><?= te('Track your order') ?></a>
+            </div>
+        </div>
+
+        <?php if ($hero): ?>
+            <div class="collage collage-<?= count($hero) ?>">
+                <?php foreach ($hero as $i => $dish): ?>
+                    <figure class="c<?= $i + 1 ?>">
+                        <?= food_photo($dish['photo'], t($dish['name']), false, true) ?>
+                        <figcaption>
+                            <span><?= te($dish['name']) ?></span>
+                            <span class="price-tag"><?= e(money($dish['price'])) ?></span>
+                        </figcaption>
+                    </figure>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
-    <div class="poster">
-      <div class="fcol">
-        <img src="uploads/1.jpg" alt="Image 1" id="img-1">
-      </div>
-      <div class="scol">
-        <img src="uploads/2.jpg" alt="Image 2">
-        <img src="uploads/3.jpg" alt="Image 3">
-      </div>
-    </div>
-  </section>
-  <section class="reviews">
-  <h2>Customer Reviews</h2>
-  <div class="rcontainer">
-    <div class="review">
-      <h4>Cristiano Ronaldo</h4>
-      <p>The food was absolutely delicious and the delivery was super quick!</p>
-    </div>
-    <div class="review">
-      <h4>Vinicius Jr.</h4>
-      <p>Great service and really tasty dishes. Will order again!</p>
-    </div>
-    <div class="review">
-      <h4>Arda Guler</h4>
-      <p>Loved the presentation and the flavors were amazing. 5 stars.</p>
-    </div>
-  </div>
 </section>
-<footer class="footer">
-  <div class="fcontent">
-    <div class="fbox">
-      <h3>FoodZone</h3>
-      <p>Fast and Fresh Delicious Meals</p>
-    </div>
-    <div class="scontent">
-    <div class="fbox">
-      <h3>Location</h3>
-      <p>Kathmandu, Nepal</p>
-      <p>Email: foodzone@gmail.com</p>
-      <p>Phone: +977-1233456789</p>
-    </div>
-    <div class="fbox">
-      <h3>Quick Links</h3>
-      <ul>
-        <li><a href="index.php">Home</a></li>
-        <li><a href="menu.php">Menu</a></li>
-        <li><a href="contact.php">Contact</a></li>
-        <li><a href="about.php">About Us</a></li>
-      </ul>
-    </div>
-  </div>
-  </div>
-  <div class="copy">
-    <p>&copy; 2025 FoodZone. All rights reserved</p>
-  </div>
-</footer>
 
-</body>
-</html>
+<section class="section">
+    <div class="wrap">
+        <div class="section-head">
+            <h2><?= te('Discover great meals and beverages') ?></h2>
+            <a class="btn btn-outline btn-sm" href="menu.php"><?= te('See the full menu') ?></a>
+        </div>
+        <div class="cat-grid">
+            <?php foreach ($counts as $name => $total): ?>
+                <?php if ($total > 0): ?>
+                    <a class="cat-tile" href="menu.php?cat=<?= urlencode($name) ?>">
+                        <strong><?= te($name) ?></strong>
+                        <span><?= te($total === 1 ? '{count} dish' : '{count} dishes', ['{count}' => $total]) ?></span>
+                    </a>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<section class="section section-sand">
+    <div class="wrap">
+        <div class="section-head"><h2><?= te('How ordering works') ?></h2></div>
+        <ol class="steps">
+            <li class="step">
+                <span class="step-num" aria-hidden="true">1</span>
+                <div><h3><?= te('Pick your dishes') ?></h3><p><?= te('Browse the menu and add what you like to your cart.') ?></p></div>
+            </li>
+            <li class="step">
+                <span class="step-num" aria-hidden="true">2</span>
+                <div><h3><?= te('Tell us where to deliver') ?></h3><p><?= te('Enter your name, address and phone number. No account needed.') ?></p></div>
+            </li>
+            <li class="step">
+                <span class="step-num" aria-hidden="true">3</span>
+                <div><h3><?= te('Follow your order') ?></h3><p><?= te('Use your name and phone number any time to see its status.') ?></p></div>
+            </li>
+        </ol>
+    </div>
+</section>
+
+<section class="section">
+    <div class="wrap">
+        <div class="section-head"><h2><?= te('What customers say') ?></h2></div>
+        <div class="quote-grid">
+            <?php foreach ($reviews as $review): ?>
+                <blockquote class="quote">
+                    <p><?= te($review[1]) ?></p>
+                    <footer>
+                        <span class="avatar" aria-hidden="true"><?= e(strtoupper(substr($review[0], 0, 1))) ?></span>
+                        <cite><?= e($review[0]) ?></cite>
+                    </footer>
+                </blockquote>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<?php include __DIR__ . '/includes/footer.php'; ?>
