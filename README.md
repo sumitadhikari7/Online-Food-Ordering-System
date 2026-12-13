@@ -1,31 +1,66 @@
-# Online Food Ordering System (FoodZone)
+# Bhokluma: Online Food Ordering System
 
-A PHP + MySQL desktop application for small restaurants or food outlets.  
-It allows admins to manage food items and view orders, while customers can place orders without logging in using session
+A PHP + MySQL ordering site for a small restaurant. Customers browse the menu, fill a cart and place an order without an account, then track it with their name and phone number. The admin panel manages orders, menu items and customer messages. Responsive on phones, tablets and desktops.
 
-> **Note:** This version is **desktop-only**. Mobile responsiveness will be added in a future update.
+## Run it (XAMPP)
 
----
+1. Copy this folder into `C:\xampp\htdocs\` (for example `htdocs\Bhokluma`).
+2. Start **Apache** and **MySQL** in the XAMPP control panel.
+3. Open phpMyAdmin, go to **Import**, choose `database/wt_db.sql` and click Import. It creates the `wt_db` database for you.
+4. Open `http://localhost/Bhokluma/` using the folder name from step 1.
+
+Admin panel: `http://localhost/Bhokluma/admin/login.php`
+Username `admin`, password `admin123`. Change it after the first login (see below).
+
+Database settings are in `dbconnect.php`. By default, it tries port 3308 first, then 3306. Use `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` for a different setup, or set `DB_SOCKET` to connect over a local Unix socket. Site name, contact details and currency are in `config.php`.
+
+## Run locally with PHP CLI
+
+Enable the PHP `mysqli` extension with mysqlnd and start MySQL or MariaDB. On a fresh local instance, import `database/wt_db.sql` using your database client. The dump replaces Bhokluma's tables, so import it only into a database you intend to initialize.
+
+From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000`. Open `http://127.0.0.1:3000/` for the site or `http://127.0.0.1:3000/admin/login.php` for the admin panel.
 
 ## Features
-- Customer can place orders by entering name, location, and food items  
-- Admin login with MD5-hashed credentials  
-- Admin can add, edit, or remove food items  
-- Admin can view all orders  
-- Admin can view messages from customers via contact form  
-- Simple dashboard with live order statistics
-- When a customer adds food items to their order, the items are stored in PHP sessions until they submit the order.
-- This allows the customer to select multiple items without immediately saving each one to the database.
-- Once the order is submitted, it is saved to the orders and order_items tables in MySQL.
-- No login is required for customers; sessions ensure that the order persists while they navigate the site.
-- Customers can track their orders using the phone number they provide while placing an order.
 
----
+**Customers**
+- English and Nepali storefront, with light and dark themes saved in the browser
+- Menu grouped by category, with category filters, search, and sold-out labels
+- Cart with quantity controls, live totals and a limit of 10 per item
+- Checkout with validation; prices are always read from the database
+- Order tracking by name + phone, with a progress bar (Pending, Preparing, Completed)
+- Contact form, photo gallery with viewer, About page
 
-## Tech Stack
-- **Frontend:** HTML, CSS, JavaScript  
-- **Backend:** PHP  
-- **Database:** MySQL  
-- **Server:** Apache (XAMPP)
+**Admin**
+- Login required on every admin page; old MD5 passwords are upgraded to a secure hash on first login
+- Dashboard with order counts, sales total, menu and message counts
+- Orders grouped by order, filter by status, change status from a dropdown
+- Add, edit, hide (mark sold out) and delete menu items, with safe photo upload
+- Read and delete customer messages
 
----
+**Under the hood**
+- All database queries use prepared statements; all output is escaped
+- CSRF tokens on every form, hardened session cookie, upload validation
+- No external icon kit; the only external resource is Google Fonts, with fallbacks
+
+## Folder guide
+
+```
+config.php            site name, contact details, currency, categories
+dbconnect.php         database connection
+includes/             shared PHP: helpers, header, footer
+includes/ne.php       Nepali copy and sample menu translations
+assets/css, assets/js the stylesheet and scripts for the whole site
+admin/                admin panel (admin/menu holds menu photos)
+gallery/              gallery photos
+database/wt_db.sql    database with sample data
+```
+
+## Changing the admin password
+
+In phpMyAdmin, open the SQL tab and run (with your own password):
+
+```sql
+UPDATE credentials SET password = MD5('your new password') WHERE username = 'admin';
+```
+
+You can log in right away; the password is upgraded to a secure hash automatically.
