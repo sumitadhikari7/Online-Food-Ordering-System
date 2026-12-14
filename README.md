@@ -15,6 +15,8 @@ Username `admin`, password `admin123`. Change it after the first login (see belo
 
 Database settings are in `dbconnect.php`. By default, it tries port 3308 first, then 3306. Use `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` for a different setup, or set `DB_SOCKET` to connect over a local Unix socket. Site name, contact details and currency are in `config.php`.
 
+On InfinityFree, restore `htdocs/includes/hosting-config.php` after a clean upload. The file should return a PHP array with `host`, `user`, `password`, `database`, and optionally `port` and `socket`. Copy the values from MySQL Connection Details for the hosting account. Keep this file with your deployment when extracting a website ZIP over existing files.
+
 ## Run locally with PHP CLI
 
 Enable the PHP `mysqli` extension with mysqlnd and start MySQL or MariaDB. On a fresh local instance, import `database/wt_db.sql` using your database client. The dump replaces Bhokluma's tables, so import it only into a database you intend to initialize.

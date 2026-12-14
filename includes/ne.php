@@ -74,6 +74,8 @@ return [
     'Can’t reach the database' => 'डाटाबेससँग जडान हुन सकेन',
     'Start MySQL or MariaDB, check the connection settings, and import the sample database on a fresh installation.' => 'MySQL वा MariaDB सुरु गर्नुहोस्, जडान सेटिङ जाँच्नुहोस् र नयाँ स्थापनामा नमुना डाटाबेस आयात गर्नुहोस्।',
     'Enable the PHP mysqli extension and restart the web server.' => 'PHP को mysqli एक्सटेन्सन सक्रिय गरेर वेब सर्भर फेरि सुरु गर्नुहोस्।',
+    'Check the MySQL settings in includes/hosting-config.php against your hosting control panel.' => 'includes/hosting-config.php का MySQL सेटिङ होस्टिङ कन्ट्रोल प्यानलमा देखिएका विवरणसँग मिलाउनुहोस्।',
+    'On hosted installations, restore includes/hosting-config.php with the MySQL settings from your hosting control panel.' => 'होस्टिङमा चलाउँदा होस्टिङ कन्ट्रोल प्यानलका MySQL सेटिङ राखेर includes/hosting-config.php फाइल पुनः राख्नुहोस्।',
     'Delicious food, delivered to your door.' => 'स्वादिलो खाना तपाईंको घरसम्म।',
     'Order now and enjoy your meal.' => 'अहिले नै अर्डर गर्नुहोस् र स्वादिलो खानाको आनन्द लिनुहोस्।',
     'Order now' => 'अहिले अर्डर गर्नुहोस्',
