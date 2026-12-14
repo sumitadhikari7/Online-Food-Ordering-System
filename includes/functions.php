@@ -132,6 +132,13 @@ function valid_phone($phone)
     return (bool)preg_match('/^\+?[0-9]{7,15}$/', $phone);
 }
 
+function site_phone_link()
+{
+    $number = normalize_phone(SITE_PHONE);
+    $label = e(SITE_PHONE);
+    return valid_phone($number) ? '<a href="tel:' . e($number) . '">' . $label . '</a>' : $label;
+}
+
 function string_length($text)
 {
     return preg_match_all('/./su', $text) ?: strlen($text);

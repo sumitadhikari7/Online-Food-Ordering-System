@@ -6,8 +6,8 @@
 define('SITE_NAME',    'Bhokluma');
 define('SITE_TAGLINE', 'Fast and fresh, delicious meals');
 define('SITE_ADDRESS', 'Kathmandu, Nepal');
-define('SITE_EMAIL',   getenv('SITE_EMAIL') ?: 'foodzone@gmail.com');
-define('SITE_PHONE',   '9818385754');
+define('SITE_EMAIL',   getenv('SITE_EMAIL') ?: 'youremail@gmail.com');
+define('SITE_PHONE',   '98xxxxxxxxx');
 
 define('CURRENCY', 'Rs.');   // shown before every price
 define('MAX_QTY',  10);      // most of one item a customer can order

@@ -72,7 +72,7 @@ include __DIR__ . '/includes/header.php';
                 </li>
                 <li>
                     <span class="info-icon"><?= icon('phone') ?></span>
-                    <div><strong><?= te('Phone') ?></strong><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', SITE_PHONE)) ?>"><?= e(SITE_PHONE) ?></a></div>
+                    <div><strong><?= te('Phone') ?></strong><?= site_phone_link() ?></div>
                 </li>
                 <li>
                     <span class="info-icon"><?= icon('mail') ?></span>
