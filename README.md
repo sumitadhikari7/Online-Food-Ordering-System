@@ -10,7 +10,7 @@ A PHP + MySQL ordering site for a small restaurant. Customers browse the menu, f
 4. Select `wt_db` in phpMyAdmin and import `database/storefront-upgrade.sql` to enable saved locations and customer reviews.
 5. Open `http://localhost/Bhokluma/` using the folder name from step 1.
 
-Admin panel: `http://localhost/Bhokluma/admin/login.php`
+Admin panel: `http://localhost/Bhokluma/admin/`
 Username `admin`, password `admin123`. Change it after the first login (see below).
 
 Database settings are in `dbconnect.php`. By default, it tries port 3308 first, then 3306. Use `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, and `DB_NAME` for a different setup, or set `DB_SOCKET` to connect over a local Unix socket. Site name, contact details and currency are in `config.php`.
@@ -19,7 +19,7 @@ Database settings are in `dbconnect.php`. By default, it tries port 3308 first, 
 
 Enable the PHP `mysqli` extension with mysqlnd and start MySQL or MariaDB. On a fresh local instance, import `database/wt_db.sql` using your database client. The dump replaces Bhokluma's tables, so import it only into a database you intend to initialize.
 
-From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000`. Open `http://127.0.0.1:3000/` for the site or `http://127.0.0.1:3000/admin/login.php` for the admin panel.
+From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000`. Open `http://127.0.0.1:3000/` for the site or `http://127.0.0.1:3000/admin/` for the admin panel.
 
 ## Storefront, map, and reviews
 

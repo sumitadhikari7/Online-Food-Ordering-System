@@ -1,4 +1,12 @@
 <?php
+// Some servers serve this index for /admin without adding the trailing slash.
+// Make relative login redirects and asset links resolve from the admin directory.
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+if (is_string($requestPath) && str_ends_with($requestPath, '/admin')) {
+    header('Location: admin/');
+    exit;
+}
+
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/../includes/live_orders.php';
 header('Cache-Control: no-store');
