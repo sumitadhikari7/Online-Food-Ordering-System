@@ -207,6 +207,7 @@ return [
     'with tomato achar' => 'गोलभेँडाको अचारसँग',
     'On the menu' => 'मेनुका परिकार',
     'Kitchen and food video' => 'भान्सा र परिकारको भिडियो',
+    'Chef finishing a dish in a wok' => 'कराहीमा परिकार तयार गर्दै गरेका सेफ',
     'Watch the video' => 'भिडियो हेर्नुहोस्',
     'From the kitchen' => 'हाम्रो भान्साबाट',
     'From a quick lunch to an evening craving, find something worth looking forward to.' => 'दिउँसोको छिटो खाना होस् वा बेलुकाको भोक, मनपर्ने परिकार छान्नुहोस्।',
