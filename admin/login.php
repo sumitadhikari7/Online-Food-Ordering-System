@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
             <button class="btn btn-primary btn-block" type="submit">Log in</button>
         </form>
-        <p class="text-center" style="margin:1.25rem 0 0"><a href="../index.php">Back to the website</a></p>
+        <p class="login-return"><a href="../index.php"><?= icon('home') ?> Back to the website</a></p>
     </main>
     <script src="../assets/js/main.js" defer></script>
 </body>

@@ -45,22 +45,27 @@ include __DIR__ . '/includes/header.php';
 <div data-live-orders data-channels="private-admin-orders" data-pending-count="<?= (int)$counts['pending'] ?>">
 <div class="stat-grid">
     <a class="stat" href="orders.php">
+        <span class="stat-icon"><?= icon('bag') ?></span>
         <span class="stat-label">Total orders</span>
         <strong class="stat-value"><?= (int)$totalOrders ?></strong>
     </a>
     <a class="stat" href="orders.php?status=pending">
+        <span class="stat-icon"><?= icon('clock') ?></span>
         <span class="stat-label">Waiting to be prepared</span>
         <strong class="stat-value"><?= (int)$counts['pending'] ?></strong>
     </a>
     <a class="stat" href="orders.php">
+        <span class="stat-icon"><?= icon('tag') ?></span>
         <span class="stat-label">Sales (cancelled excluded)</span>
         <strong class="stat-value"><?= e(money($sales)) ?></strong>
     </a>
     <a class="stat" href="edit_menu.php">
+        <span class="stat-icon"><?= icon('utensils') ?></span>
         <span class="stat-label">Menu items available</span>
         <strong class="stat-value"><?= (int)$menu['avail'] ?> <small>of <?= (int)$menu['total'] ?></small></strong>
     </a>
     <a class="stat" href="message.php">
+        <span class="stat-icon"><?= icon('message') ?></span>
         <span class="stat-label">Customer messages</span>
         <strong class="stat-value"><?= (int)$messages ?></strong>
     </a>
