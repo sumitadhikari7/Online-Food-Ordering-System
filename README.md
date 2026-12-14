@@ -28,6 +28,7 @@ For an existing installation, select its database in phpMyAdmin and import `data
 - Open **Admin → Location** to set the public address and map pin. Until a pin is saved, the homepage and Contact page show an overview of Kathmandu.
 - Customers can open **Write a review** from the homepage and verify a completed order using its number, name, and phone. An existing tracking session can bring the order details to the form. Each order can receive one review. In **Admin → Reviews**, choose up to six completed-order reviews and save the homepage selection. Clear all selections to hide every review.
 - The homepage background uses a trimmed, muted, color-graded clip by [Mikhail Nilov](https://www.pexels.com/video/a-chef-steaming-dumplings-8094295/) under the [Pexels license](https://www.pexels.com/license/). It plays while visible, with a pause control and a still image for reduced-motion or data-saving settings.
+- The homepage slideshow links to momo, burger, and pizza in the current menu. An existing installation can import `database/hero-menu-upgrade.sql` in phpMyAdmin to add missing dishes. It preserves the prices and availability of existing menu items. Use **Admin → Menu items** to change availability.
 
 ## Live order updates
 

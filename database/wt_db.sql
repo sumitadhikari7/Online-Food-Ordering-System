@@ -91,10 +91,11 @@ INSERT INTO `foods` (`id`, `name`, `description`, `price`, `photo`, `availabilit
 (3, 'Chicken Wings', 'Chicken Wings', 700, 'menu/chicken wings.jpg', 'not available', 'Starters'),
 (6, 'Coffee', 'Delicious Coffee', 199, 'menu/coffee.jpg', 'available', 'Beverages'),
 (7, 'Fresh Lemonade', 'Special Lemonade.', 350, 'menu/fresh lemonade.jpg', 'available', 'Beverages'),
-(8, 'Momo', 'Cooked', 199, 'menu/momo.jpg', 'not available', 'Starters'),
+(8, 'Momo', 'Steamed momo with tomato achar', 199, 'menu/momo.jpg', 'available', 'Starters'),
 (10, 'Grilled Chicken', 'Have a grilled chicken', 900, 'menu/grilled chicken.jpg', 'available', 'Main Course'),
 (11, 'Fried rice', 'Have a fried rice', 200, 'menu/fried rice.jpg', 'available', 'Starters'),
-(12, 'Biryani', 'Have Biryani', 499, 'menu/biryani.jpg', 'not available', 'Specials');
+(12, 'Biryani', 'Have Biryani', 499, 'menu/biryani.jpg', 'not available', 'Specials'),
+(17, 'Chicken Burger', 'Grilled chicken with lettuce and tomato in a toasted bun.', 349, 'menu/chicken-burger.webp', 'available', 'Main Course');
 
 -- --------------------------------------------------------
 
@@ -202,7 +203,7 @@ ALTER TABLE `contact`
 -- AUTO_INCREMENT for table `foods`
 --
 ALTER TABLE `foods`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=18;
 
 --
 -- AUTO_INCREMENT for table `orders`
