@@ -9,6 +9,8 @@ $adminNav = [
     'menu'      => ['edit_menu.php', 'Menu items', 'list'],
     'add'       => ['add_menu.php',  'Add item',   'plus'],
     'messages'  => ['message.php',   'Messages',   'message'],
+    'reviews'   => ['reviews.php',   'Reviews',    'message'],
+    'location'  => ['location.php',  'Location',   'pin'],
 ];
 $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
 ?>

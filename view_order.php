@@ -152,6 +152,9 @@ include __DIR__ . '/includes/header.php';
                         <?php else: ?>
                             <p class="muted"><?= te('No items are recorded for this order.') ?></p>
                         <?php endif; ?>
+                        <?php if ($order['status'] === 'completed'): ?>
+                            <a class="btn btn-outline btn-sm" href="review.php?order=<?= (int)$order['id'] ?>"><?= te('Write a review') ?></a>
+                        <?php endif; ?>
                     </div>
                 </article>
             <?php endforeach; ?>
