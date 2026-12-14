@@ -26,7 +26,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="<?= $dark ? '#171311' : '#FFB81C' ?>">
+    <meta name="theme-color" content="<?= $dark ? '#1b1119' : '#fffaf7' ?>" data-light="#fffaf7" data-dark="#1b1119">
     <title><?= e($pageTitle) ?><?= $pageTitle === SITE_NAME ? '' : ' | ' . e(SITE_NAME) ?></title>
     <meta name="description" content="<?= e($metaDescription) ?>">
     <link rel="icon" type="image/png" href="assets/media/bhokluma-mark.png">

@@ -26,8 +26,8 @@ From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000
 For an existing installation, select its database in phpMyAdmin and import `database/storefront-upgrade.sql`. The migration adds two tables and can be run again. Keep the SQL outside the web root.
 
 - Open **Admin → Location** to set the public address and map pin. Until a pin is saved, the homepage and Contact page show an overview of Kathmandu.
-- Customers can open **Your orders**, find a completed order, and submit one review with their chosen display name and permission to publish. Use **Admin → Reviews** to publish or hide submissions. Clearly labeled fictional examples appear while there are no published reviews.
-- The bundled homepage video is a six-second silent 3D animation of a golden momo rotating on a lit turntable. The video loads on demand.
+- Customers can open **Write a review** from the homepage and verify a completed order using its number, name, and phone. An existing tracking session can bring the order details to the form. Each order can receive one review. Use **Admin → Reviews** to publish or hide submissions.
+- The homepage background uses a trimmed, muted, color-graded clip by [Mikhail Nilov](https://www.pexels.com/video/a-chef-steaming-dumplings-8094295/) under the [Pexels license](https://www.pexels.com/license/). It plays while visible, with a pause control and a still image for reduced-motion or data-saving settings.
 
 ## Live order updates
 

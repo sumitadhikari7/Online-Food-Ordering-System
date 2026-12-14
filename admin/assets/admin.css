@@ -9,7 +9,7 @@ body.admin { display: block; background: var(--sand); --header-h: 60px; }
   height: 60px; padding: 0 1rem; background: var(--ink);
 }
 .admin-top .brand, .admin-side .brand { color: #fff; font-size: 1.3rem; }
-.brand small { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; color: var(--marigold); margin-left: 0.15rem; }
+.brand small { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; color: var(--accent); margin-left: 0.15rem; }
 .admin-top .brand-mark, .admin-side .brand-mark { width: 36px; height: 36px; }
 .side-toggle {
   display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%;
@@ -27,13 +27,13 @@ body.admin { display: block; background: var(--sand); --header-h: 60px; }
   border-radius: 12px; color: #EADFD2; font-weight: 600; text-decoration: none;
 }
 .admin-nav a:hover, .side-foot a:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
-.admin-nav a.is-active { background: var(--marigold); color: var(--ink); }
+.admin-nav a.is-active { background: var(--accent); color: var(--ink); }
 .nav-count {
   margin-left: auto; min-width: 1.5rem; padding: 0 0.45rem; border-radius: 999px; text-align: center;
   background: var(--chili); color: #fff; font-size: 0.8rem; font-weight: 800; line-height: 1.5rem;
 }
 .side-foot { margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.16); display: grid; gap: 0.15rem; }
-.admin-side :focus-visible, .admin-top :focus-visible { outline-color: var(--marigold); }
+.admin-side :focus-visible, .admin-top :focus-visible { outline-color: var(--accent); }
 
 .admin-main { padding: 1.25rem 1rem 3rem; width: 100%; max-width: 1100px; }
 .admin-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1.25rem; }
@@ -72,7 +72,7 @@ body.admin .toasts { top: 68px; }
 .bar-label { display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 0.3rem; }
 .bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .bar span { display: block; height: 100%; border-radius: 999px; }
-.bar-pending { background: var(--marigold); }
+.bar-pending { background: var(--accent); }
 .bar-processing { background: #3F73D1; }
 .bar-completed { background: var(--basil); }
 .bar-cancelled { background: var(--chili); }
@@ -108,7 +108,7 @@ body.admin .toasts { top: 68px; }
 .photo-preview { width: 160px; height: 120px; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
 
 /* Login */
-body.login-page { display: grid; place-items: center; min-height: 100vh; padding: 1rem; background: var(--marigold); }
+body.login-page { display: grid; place-items: center; min-height: 100vh; padding: 1rem; background: var(--accent); }
 .login-card { width: min(420px, 100%); padding: 2rem; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius-lg); }
 .login-card .brand { margin-bottom: 1.25rem; }
 .login-card h1 { font-size: 2rem; }
