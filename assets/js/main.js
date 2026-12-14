@@ -12,8 +12,47 @@
         }
       });
     }, { threshold: 0.12 });
-    doc.querySelectorAll('.home-featured, .kitchen-grid, .home-quote, .storefront .location-card')
+    doc.querySelectorAll('.home-featured, .kitchen-feature, .home-quote, .storefront .location-card')
       .forEach(function (section) { reveal.observe(section); });
+  }
+
+  var kitchen = doc.querySelector('[data-kitchen-feature]');
+  if (kitchen) {
+    var footage = kitchen.querySelector('video');
+    var playback = kitchen.querySelector('.kitchen-toggle');
+    var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var playWhenVisible = !reduceMotion.matches && !(navigator.connection && navigator.connection.saveData);
+    var visible = false;
+
+    function updatePlayback() {
+      if (visible && !doc.hidden && playWhenVisible) {
+        footage.play().catch(function () {});
+      } else {
+        footage.pause();
+      }
+    }
+
+    function labelPlayback() {
+      playback.textContent = footage.paused ? playback.dataset.play : playback.dataset.pause;
+    }
+
+    playback.hidden = false;
+    playback.addEventListener('click', function () {
+      playWhenVisible = footage.paused;
+      visible = true;
+      updatePlayback();
+    });
+    footage.addEventListener('play', labelPlayback);
+    footage.addEventListener('pause', labelPlayback);
+    footage.addEventListener('error', function () { playback.hidden = true; });
+    doc.addEventListener('visibilitychange', updatePlayback);
+    if (window.IntersectionObserver) {
+      var kitchenObserver = new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        updatePlayback();
+      }, { threshold: 0.2 });
+      kitchenObserver.observe(kitchen);
+    }
   }
 
   /* Save the theme without reloading an in-progress form. */
@@ -30,7 +69,8 @@
         var dark = destination.searchParams.get('theme') === 'dark';
         var label = dark ? themeLink.dataset.lightLabel : themeLink.dataset.darkLabel;
         doc.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        doc.querySelector('meta[name="theme-color"]').content = dark ? '#171311' : '#FFB81C';
+        var themeColor = doc.querySelector('meta[name="theme-color"]');
+        themeColor.content = dark ? themeColor.dataset.dark : themeColor.dataset.light;
         themeLink.setAttribute('aria-label', label);
         themeLink.title = label;
         destination.searchParams.set('theme', dark ? 'light' : 'dark');

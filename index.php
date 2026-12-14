@@ -74,18 +74,19 @@ include __DIR__ . '/includes/header.php';
 <?php endif; ?>
 
 <section class="section home-kitchen">
-    <div class="wrap kitchen-grid">
-        <div class="kitchen-screen">
-            <video class="kitchen-film" controls playsinline preload="none" poster="assets/media/kitchen-stage.webp"
-                   aria-label="<?= te('Kitchen and food video') ?>">
+    <div class="wrap">
+        <div class="kitchen-feature" data-kitchen-feature>
+            <video class="kitchen-film" muted loop playsinline preload="none" poster="assets/media/kitchen-stage.webp"
+                   aria-hidden="true">
                 <source src="assets/media/kitchen-film.mp4" type="video/mp4">
-                <a href="assets/media/kitchen-film.mp4"><?= te('Watch the video') ?></a>
             </video>
-        </div>
-        <div class="kitchen-copy">
-            <h2><?= te('From the kitchen') ?></h2>
-            <p><?= te('From a quick lunch to an evening craving, find something worth looking forward to.') ?></p>
-            <a class="btn btn-outline btn-sm" href="gallery.php"><?= te('See the gallery') ?> <?= icon('arrow-right') ?></a>
+            <div class="kitchen-copy">
+                <h2><?= te('From the kitchen') ?></h2>
+                <p><?= te('From a quick lunch to an evening craving, find something worth looking forward to.') ?></p>
+                <a class="btn btn-outline btn-sm" href="gallery.php"><?= te('See the gallery') ?> <?= icon('arrow-right') ?></a>
+            </div>
+            <button class="kitchen-toggle btn btn-sm" type="button" hidden
+                    data-play="<?= te('Play video') ?>" data-pause="<?= te('Pause video') ?>"><?= te('Play video') ?></button>
         </div>
     </div>
 </section>
@@ -94,7 +95,7 @@ include __DIR__ . '/includes/header.php';
     <div class="wrap">
         <div class="section-head">
             <h2><?= te($examples ? 'Review examples' : 'What customers say') ?></h2>
-            <a class="btn btn-outline btn-sm" href="view_order.php"><?= te('Write a review') ?></a>
+            <a class="btn btn-outline btn-sm" href="review.php"><?= te('Write a review') ?> <?= icon('arrow-right') ?></a>
         </div>
         <?php if ($examples): ?><p class="muted"><?= te('Fictional examples. Customer reviews will appear here once approved.') ?></p><?php endif; ?>
         <div class="quote-grid">
