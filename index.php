@@ -17,7 +17,6 @@ while ($dish = $showcase->fetch_assoc()) {
 }
 $location = storefront_location($conn);
 $reviews = published_reviews($conn);
-$heroDishes = ['Pizza', 'Momo', 'Chow mein', 'Laphing'];
 $pageTitle = SITE_NAME;
 $active = 'home';
 $pageClass = 'home-page';
@@ -39,9 +38,6 @@ include __DIR__ . '/includes/header.php';
         <div class="hero-display">
             <figure class="home-hero-photo">
                 <img src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
-                <figcaption>
-                    <?php foreach ($heroDishes as $dishName): ?><span><?= te($dishName) ?></span><?php endforeach; ?>
-                </figcaption>
             </figure>
         </div>
     </div>
