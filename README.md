@@ -26,7 +26,7 @@ From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000
 For an existing installation, select its database in phpMyAdmin and import `database/storefront-upgrade.sql`. The migration adds two tables and can be run again. Keep the SQL outside the web root.
 
 - Open **Admin → Location** to set the public address and map pin. Until a pin is saved, the homepage and Contact page show an overview of Kathmandu.
-- Customers can open **Write a review** from the homepage and verify a completed order using its number, name, and phone. An existing tracking session can bring the order details to the form. Each order can receive one review. Use **Admin → Reviews** to publish or hide submissions.
+- Customers can open **Write a review** from the homepage and verify a completed order using its number, name, and phone. An existing tracking session can bring the order details to the form. Each order can receive one review. In **Admin → Reviews**, choose up to six completed-order reviews and save the homepage selection. Clear all selections to hide every review.
 - The homepage background uses a trimmed, muted, color-graded clip by [Mikhail Nilov](https://www.pexels.com/video/a-chef-steaming-dumplings-8094295/) under the [Pexels license](https://www.pexels.com/license/). It plays while visible, with a pause control and a still image for reduced-motion or data-saving settings.
 
 ## Live order updates

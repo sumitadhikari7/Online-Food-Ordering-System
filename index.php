@@ -17,13 +17,7 @@ while ($dish = $showcase->fetch_assoc()) {
 }
 $location = storefront_location($conn);
 $reviews = published_reviews($conn);
-$examples = !$reviews;
-if ($examples) {
-    $reviews = [
-        ['display_name' => 'Anjali Sharma', 'rating' => 5, 'review_text' => 'The momo arrived warm, and the tomato achar had just the right heat.'],
-        ['display_name' => 'Rohit Thapa', 'rating' => 4, 'review_text' => 'The fried rice made an easy lunch. I would order it again.'],
-    ];
-}
+$heroDishes = ['Pizza', 'Momo', 'Chow mein', 'Laphing'];
 $pageTitle = SITE_NAME;
 $active = 'home';
 $pageClass = 'home-page';
@@ -44,8 +38,10 @@ include __DIR__ . '/includes/header.php';
         </div>
         <div class="hero-display">
             <figure class="home-hero-photo">
-                <img src="assets/media/momo-hero.webp" alt="<?= te('Steamed momo with tomato achar') ?>" fetchpriority="high">
-                <figcaption><strong><?= te('Momo') ?></strong><span><?= te('with tomato achar') ?></span></figcaption>
+                <img src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
+                <figcaption>
+                    <?php foreach ($heroDishes as $dishName): ?><span><?= te($dishName) ?></span><?php endforeach; ?>
+                </figcaption>
             </figure>
         </div>
     </div>
@@ -94,16 +90,16 @@ include __DIR__ . '/includes/header.php';
 <section class="section home-reviews">
     <div class="wrap">
         <div class="section-head">
-            <h2><?= te($examples ? 'Review examples' : 'What customers say') ?></h2>
+            <h2><?= te('What customers say') ?></h2>
             <a class="btn btn-outline btn-sm" href="review.php"><?= te('Write a review') ?> <?= icon('arrow-right') ?></a>
         </div>
-        <?php if ($examples): ?><p class="muted"><?= te('Fictional examples. Customer reviews will appear here once approved.') ?></p><?php endif; ?>
+        <?php if (!$reviews): ?><p class="muted"><?= te('No customer reviews to show yet.') ?></p><?php endif; ?>
         <div class="quote-grid">
             <?php foreach ($reviews as $review): ?>
                 <blockquote class="quote home-quote">
                     <p class="review-rating" aria-label="<?= (int)$review['rating'] ?>/5"><?= str_repeat('★', (int)$review['rating']) ?><span><?= str_repeat('☆', 5 - (int)$review['rating']) ?></span></p>
-                    <p><?= $examples ? te($review['review_text']) : e($review['review_text']) ?></p>
-                    <footer><cite><?= $examples ? te($review['display_name']) : e($review['display_name']) ?></cite></footer>
+                    <p><?= e($review['review_text']) ?></p>
+                    <footer><cite><?= e($review['display_name']) ?></cite></footer>
                 </blockquote>
             <?php endforeach; ?>
         </div>
