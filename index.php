@@ -25,7 +25,8 @@ include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="home-hero">
-    <div class="wrap home-hero-grid">
+    <img class="home-hero-image" src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
+    <div class="wrap home-hero-content">
         <div class="home-hero-copy">
             <span class="hero-location"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></span>
             <h1><?= te('Big cravings.') ?><br><em><?= te('Bold flavors.') ?></em></h1>
@@ -34,11 +35,6 @@ include __DIR__ . '/includes/header.php';
                 <a class="btn home-primary" href="menu.php"><?= te('Explore the menu') ?> <?= icon('arrow-right') ?></a>
                 <a class="btn home-secondary" href="view_order.php"><?= te('Track your order') ?></a>
             </div>
-        </div>
-        <div class="hero-display">
-            <figure class="home-hero-photo">
-                <img src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
-            </figure>
         </div>
     </div>
 </section>
