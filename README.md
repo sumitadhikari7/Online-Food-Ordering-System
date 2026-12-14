@@ -7,7 +7,8 @@ A PHP + MySQL ordering site for a small restaurant. Customers browse the menu, f
 1. Copy this folder into `C:\xampp\htdocs\` (for example `htdocs\Bhokluma`).
 2. Start **Apache** and **MySQL** in the XAMPP control panel.
 3. Open phpMyAdmin, go to **Import**, choose `database/wt_db.sql` and click Import. It creates the `wt_db` database for you.
-4. Open `http://localhost/Bhokluma/` using the folder name from step 1.
+4. Select `wt_db` in phpMyAdmin and import `database/storefront-upgrade.sql` to enable saved locations and customer reviews.
+5. Open `http://localhost/Bhokluma/` using the folder name from step 1.
 
 Admin panel: `http://localhost/Bhokluma/admin/login.php`
 Username `admin`, password `admin123`. Change it after the first login (see below).
@@ -19,6 +20,14 @@ Database settings are in `dbconnect.php`. By default, it tries port 3308 first, 
 Enable the PHP `mysqli` extension with mysqlnd and start MySQL or MariaDB. On a fresh local instance, import `database/wt_db.sql` using your database client. The dump replaces Bhokluma's tables, so import it only into a database you intend to initialize.
 
 From the project directory, run `php -d upload_max_filesize=4M -S 127.0.0.1:3000`. Open `http://127.0.0.1:3000/` for the site or `http://127.0.0.1:3000/admin/login.php` for the admin panel.
+
+## Storefront, map, and reviews
+
+For an existing installation, select its database in phpMyAdmin and import `database/storefront-upgrade.sql`. The migration adds two tables and can be run again. Keep the SQL outside the web root.
+
+- Open **Admin → Location** to set the public address and map pin. Until a pin is saved, the homepage and Contact page show an overview of Kathmandu.
+- Customers can open **Your orders**, find a completed order, and submit one review with their chosen display name and permission to publish. Use **Admin → Reviews** to publish or hide submissions. Clearly labeled fictional examples appear while there are no published reviews.
+- The bundled homepage video is a silent montage of the two generated food and kitchen photographs. The video loads on demand.
 
 ## Live order updates
 
@@ -58,7 +67,7 @@ Hosts with environment settings can instead use `PUSHER_APP_ID`, `PUSHER_KEY`, `
 **Under the hood**
 - All database queries use prepared statements; all output is escaped
 - CSRF tokens on every form, hardened session cookie, upload validation
-- No external icon kit; the only external resource is Google Fonts, with fallbacks
+- Inline icons, Google Fonts with fallbacks, OpenStreetMap embeds, and optional Pusher WebSockets
 
 ## Folder guide
 
