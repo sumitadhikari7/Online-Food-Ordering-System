@@ -1,6 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/storefront.php';
 require_once __DIR__ . '/dbconnect.php';
+require_once __DIR__ . '/includes/location.php';
+$location = storefront_location($conn);
 
 $errors = [];
 $old = ['name' => '', 'email' => '', 'subject' => '', 'message' => ''];
@@ -66,7 +68,7 @@ include __DIR__ . '/includes/header.php';
             <ul class="info-list">
                 <li>
                     <span class="info-icon"><?= icon('pin') ?></span>
-                    <div><strong><?= te('Address') ?></strong><?= te(SITE_ADDRESS) ?></div>
+                    <div><strong><?= te('Address') ?></strong><?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></div>
                 </li>
                 <li>
                     <span class="info-icon"><?= icon('phone') ?></span>
@@ -118,6 +120,7 @@ include __DIR__ . '/includes/header.php';
             <button class="btn btn-primary" type="submit"><?= icon('send') ?> <?= te('Send message') ?></button>
         </form>
     </div>
+    <?php include __DIR__ . '/includes/location_card.php'; ?>
 </div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
