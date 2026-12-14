@@ -3,14 +3,13 @@ require_once __DIR__ . '/includes/storefront.php';
 
 $pageTitle = t('About us');
 $active = 'about';
-$brand = ['{brand}' => SITE_NAME];
-$metaDescription = t('About {brand}', $brand) . '. ' . t('Good food should never be out of reach.');
+$metaDescription = t('Freshly prepared meals and drinks, delivered right to your door.');
 include __DIR__ . '/includes/header.php';
 ?>
 
 <section class="page-head">
     <div class="wrap">
-        <h1><?= te('About {brand}', $brand) ?></h1>
+        <h1><?= te('About us') ?></h1>
         <p><?= te('Good food should never be out of reach.') ?></p>
     </div>
 </section>
@@ -18,9 +17,9 @@ include __DIR__ . '/includes/header.php';
 <div class="wrap section">
     <div class="about-editorial">
         <div class="prose">
-            <p><strong><?= te('Welcome to {brand}!', $brand) ?></strong> <?= te('At {brand}, we believe great food has the power to bring people together. Founded with a passion for flavor and a commitment to convenience, {brand} offers a wide range of freshly prepared meals and beverages delivered straight to your doorstep. Whether you’re craving a hearty lunch, a cozy dinner, or a quick snack, our diverse menu has something for everyone.', $brand) ?></p>
-            <p><?= te('What sets us apart is our focus on quality. Every dish is made using carefully selected ingredients, hygienically prepared by experienced chefs, and packaged with care. We don’t just deliver food; we deliver a complete dining experience right at home. From traditional favorites to creative fusion options, {brand} is where taste meets innovation.', $brand) ?></p>
-            <p><?= te('With fast delivery, friendly service, and affordable pricing, we aim to make your meal moments simple, delicious, and memorable. Your satisfaction is our priority, and we’re constantly evolving to serve you better. Join the {brand} family today.', $brand) ?></p>
+            <p><?= te('We prepare fresh meals and drinks for delivery, whether you’re ordering a quick lunch, dinner for the family, or a snack.') ?></p>
+            <p><?= te('Our kitchen makes familiar favorites and fusion dishes with carefully selected ingredients. We pack each order carefully so it travels well and is ready to enjoy when it arrives.') ?></p>
+            <p><?= te('You can browse the menu, order online, and check the status of your delivery from the same site.') ?></p>
         </div>
         <figure class="about-kitchen">
             <img src="assets/media/kitchen.webp" alt="<?= te('Chef finishing a dish in a wok') ?>" loading="lazy" width="1440" height="810">
