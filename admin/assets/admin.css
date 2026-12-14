@@ -116,3 +116,24 @@ body.login-page { display: grid; place-items: center; min-height: 100vh; padding
 /* Layout tweaks that must come after the shared styles */
 .stat-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .admin-main .dish-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.review-selection, .review-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: .85rem 1.5rem;
+}
+.review-selection { align-items: center; }
+.review-selection p, .review-option-copy p:last-child { margin-bottom: 0; }
+.review-option-copy { flex: 1 1 20rem; min-width: 0; overflow-wrap: anywhere; }
+.review-option-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .5rem .7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--sand);
+  font-weight: 700;
+}
+.review-option-toggle input { accent-color: var(--chili); }
