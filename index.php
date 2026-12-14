@@ -15,6 +15,7 @@ while ($dish = $showcase->fetch_assoc()) {
         break;
     }
 }
+$categories = array_keys(array_filter(category_counts($conn)));
 $location = storefront_location($conn);
 $reviews = published_reviews($conn);
 $pageTitle = SITE_NAME;
@@ -28,7 +29,7 @@ include __DIR__ . '/includes/header.php';
     <img class="home-hero-image" src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
     <div class="wrap home-hero-content">
         <div class="home-hero-copy">
-            <span class="hero-location"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></span>
+            <a class="hero-location" href="#visit"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></a>
             <h1><?= te('Big cravings.') ?><br><em><?= te('Bold flavors.') ?></em></h1>
             <p><?= te('Freshly prepared meals and drinks, delivered right to your door.') ?></p>
             <div class="hero-actions">
@@ -39,24 +40,34 @@ include __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<?php if ($featured): ?>
-<section class="section">
+<?php if ($categories || $featured): ?>
+<section class="section home-menu">
     <div class="wrap">
+        <?php if ($categories): ?>
+        <nav class="home-categories" aria-label="<?= te('Menu categories') ?>">
+            <?php foreach ($categories as $category): ?>
+                <a href="menu.php?<?= e(http_build_query(['cat' => $category])) ?>"><?= te($category) ?> <?= icon('arrow-right') ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <?php endif; ?>
+        <?php if ($featured): ?>
         <div class="section-head">
             <h2><?= te('On the menu') ?></h2>
-            <a class="btn btn-outline btn-sm" href="menu.php"><?= te('See the full menu') ?> <?= icon('arrow-right') ?></a>
+            <a class="section-link" href="menu.php"><?= te('See the full menu') ?> <?= icon('arrow-right') ?></a>
         </div>
         <div class="home-featured">
             <?php foreach ($featured as $dish): ?>
                 <a class="home-dish" href="menu.php?<?= e(http_build_query(['cat' => food_category($dish), 'q' => $dish['name']])) ?>">
-                    <?= food_photo($dish['photo']) ?>
+                    <div class="home-dish-photo"><?= food_photo($dish['photo']) ?></div>
                     <div class="home-dish-caption">
-                        <div><span><?= te(food_category($dish)) ?></span><h3><?= te($dish['name']) ?></h3></div>
-                        <strong><?= e(money($dish['price'])) ?></strong>
+                        <span class="home-dish-category"><?= te(food_category($dish)) ?></span>
+                        <h3><?= te($dish['name']) ?></h3>
+                        <div class="home-dish-foot"><strong><?= e(money($dish['price'])) ?></strong><?= icon('arrow-right') ?></div>
                     </div>
                 </a>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
@@ -64,17 +75,18 @@ include __DIR__ . '/includes/header.php';
 <section class="section home-kitchen">
     <div class="wrap">
         <div class="kitchen-feature" data-kitchen-feature>
-            <video class="kitchen-film" muted loop playsinline preload="none" poster="assets/media/kitchen-stage.webp"
-                   aria-hidden="true">
-                <source src="assets/media/kitchen-film.mp4" type="video/mp4">
-            </video>
             <div class="kitchen-copy">
                 <h2><?= te('From the kitchen') ?></h2>
                 <p><?= te('From a quick lunch to an evening craving, find something worth looking forward to.') ?></p>
                 <a class="btn btn-outline btn-sm" href="gallery.php"><?= te('See the gallery') ?> <?= icon('arrow-right') ?></a>
             </div>
-            <button class="kitchen-toggle btn btn-sm" type="button" hidden
-                    data-play="<?= te('Play video') ?>" data-pause="<?= te('Pause video') ?>"><?= te('Play video') ?></button>
+            <div class="kitchen-media">
+                <video class="kitchen-film" muted loop playsinline preload="none" poster="assets/media/kitchen-stage.webp" aria-hidden="true">
+                    <source src="assets/media/kitchen-film.mp4" type="video/mp4">
+                </video>
+                <button class="kitchen-toggle btn btn-sm" type="button" hidden
+                        data-play="<?= te('Play video') ?>" data-pause="<?= te('Pause video') ?>"><?= te('Play video') ?></button>
+            </div>
         </div>
     </div>
 </section>
@@ -83,9 +95,9 @@ include __DIR__ . '/includes/header.php';
     <div class="wrap">
         <div class="section-head">
             <h2><?= te('What customers say') ?></h2>
-            <a class="btn btn-outline btn-sm" href="review.php"><?= te('Write a review') ?> <?= icon('arrow-right') ?></a>
+            <a class="section-link" href="review.php"><?= te('Write a review') ?> <?= icon('arrow-right') ?></a>
         </div>
-        <?php if (!$reviews): ?><p class="muted"><?= te('No customer reviews to show yet.') ?></p><?php endif; ?>
+        <?php if ($reviews): ?>
         <div class="quote-grid">
             <?php foreach ($reviews as $review): ?>
                 <blockquote class="quote home-quote">
@@ -95,8 +107,16 @@ include __DIR__ . '/includes/header.php';
                 </blockquote>
             <?php endforeach; ?>
         </div>
-        <?php include __DIR__ . '/includes/location_card.php'; ?>
+        <?php else: ?>
+            <p class="home-review-empty"><?= icon('message') ?> <?= te('No customer reviews to show yet.') ?></p>
+        <?php endif; ?>
     </div>
 </section>
+
+<div class="home-visit" id="visit">
+    <div class="wrap">
+        <?php include __DIR__ . '/includes/location_card.php'; ?>
+    </div>
+</div>
 
 <?php include __DIR__ . '/includes/footer.php'; ?>
