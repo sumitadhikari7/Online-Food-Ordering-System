@@ -1,112 +1,108 @@
 <?php
 require_once __DIR__ . '/includes/storefront.php';
 require_once __DIR__ . '/dbconnect.php';
+require_once __DIR__ . '/includes/location.php';
+require_once __DIR__ . '/includes/reviews.php';
 
-// Up to three available dishes that have a photo, for the hero.
-$hero = [];
-$result = $conn->query("SELECT name, price, photo FROM foods WHERE availability = 'available' ORDER BY id DESC LIMIT 12");
-while ($row = $result->fetch_assoc()) {
-    if (photo_src($row['photo']) !== '') {
-        $hero[] = $row;
+$showcase = $conn->query("SELECT name, price, photo, category FROM foods WHERE availability = 'available'
+    ORDER BY id DESC LIMIT 20");
+$featured = [];
+while ($dish = $showcase->fetch_assoc()) {
+    if (photo_src($dish['photo']) !== '') {
+        $featured[] = $dish;
     }
-    if (count($hero) === 3) {
+    if (count($featured) === 3) {
         break;
     }
 }
-$counts = category_counts($conn);
-
-$reviews = [
-    ['Cristiano Ronaldo', 'The food was absolutely delicious and the delivery was super quick!'],
-    ['Vinicius Jr.',      'Great service and really tasty dishes. Will order again!'],
-    ['Arda Guler',        'Loved the presentation and the flavors were amazing. 5 stars.'],
-];
-
+$location = storefront_location($conn);
+$reviews = published_reviews($conn);
+$examples = !$reviews;
+if ($examples) {
+    $reviews = [
+        ['display_name' => 'Anjali Sharma', 'rating' => 5, 'review_text' => 'The momo arrived warm, and the tomato achar had just the right heat.'],
+        ['display_name' => 'Rohit Thapa', 'rating' => 4, 'review_text' => 'The fried rice made an easy lunch. I would order it again.'],
+    ];
+}
 $pageTitle = SITE_NAME;
 $active = 'home';
+$pageClass = 'home-page';
 $metaDescription = SITE_NAME . ' - ' . t('Delicious food, delivered to your door.') . ' ' . t('Browse the menu, order online and track your order.');
 include __DIR__ . '/includes/header.php';
 ?>
 
-<section class="hero">
-    <div class="wrap hero-grid">
-        <div>
-            <h1><?= te('Delicious food, delivered to your door.') ?></h1>
-            <p class="hero-lead"><?= te('Order now and enjoy your meal.') ?></p>
+<section class="home-hero">
+    <div class="wrap home-hero-grid">
+        <div class="home-hero-copy">
+            <span class="hero-location"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></span>
+            <h1><?= te('Big cravings.') ?><br><em><?= te('Bold flavors.') ?></em></h1>
+            <p><?= te('Freshly prepared meals and drinks, delivered right to your door.') ?></p>
             <div class="hero-actions">
-                <a class="btn btn-dark" href="menu.php"><?= te('Order now') ?></a>
-                <a class="btn btn-outline" href="view_order.php"><?= te('Track your order') ?></a>
+                <a class="btn home-primary" href="menu.php"><?= te('Explore the menu') ?> <?= icon('arrow-right') ?></a>
+                <a class="btn home-secondary" href="view_order.php"><?= te('Track your order') ?></a>
             </div>
         </div>
-
-        <?php if ($hero): ?>
-            <div class="collage collage-<?= count($hero) ?>">
-                <?php foreach ($hero as $i => $dish): ?>
-                    <figure class="c<?= $i + 1 ?>">
-                        <?= food_photo($dish['photo'], t($dish['name']), false, true) ?>
-                        <figcaption>
-                            <span><?= te($dish['name']) ?></span>
-                            <span class="price-tag"><?= e(money($dish['price'])) ?></span>
-                        </figcaption>
-                    </figure>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        <figure class="home-hero-photo">
+            <img src="assets/media/momo-hero.webp" alt="<?= te('Steamed momo with tomato achar') ?>" fetchpriority="high">
+            <figcaption><strong><?= te('Momo') ?></strong><span><?= te('with tomato achar') ?></span></figcaption>
+        </figure>
     </div>
 </section>
 
+<?php if ($featured): ?>
 <section class="section">
     <div class="wrap">
         <div class="section-head">
-            <h2><?= te('Discover great meals and beverages') ?></h2>
-            <a class="btn btn-outline btn-sm" href="menu.php"><?= te('See the full menu') ?></a>
+            <h2><?= te('On the menu') ?></h2>
+            <a class="btn btn-outline btn-sm" href="menu.php"><?= te('See the full menu') ?> <?= icon('arrow-right') ?></a>
         </div>
-        <div class="cat-grid">
-            <?php foreach ($counts as $name => $total): ?>
-                <?php if ($total > 0): ?>
-                    <a class="cat-tile" href="menu.php?cat=<?= urlencode($name) ?>">
-                        <strong><?= te($name) ?></strong>
-                        <span><?= te($total === 1 ? '{count} dish' : '{count} dishes', ['{count}' => $total]) ?></span>
-                    </a>
-                <?php endif; ?>
+        <div class="home-featured">
+            <?php foreach ($featured as $dish): ?>
+                <a class="home-dish" href="menu.php?<?= e(http_build_query(['cat' => food_category($dish), 'q' => $dish['name']])) ?>">
+                    <?= food_photo($dish['photo']) ?>
+                    <div class="home-dish-caption">
+                        <div><span><?= te(food_category($dish)) ?></span><h3><?= te($dish['name']) ?></h3></div>
+                        <strong><?= e(money($dish['price'])) ?></strong>
+                    </div>
+                </a>
             <?php endforeach; ?>
         </div>
     </div>
 </section>
+<?php endif; ?>
 
-<section class="section section-sand">
-    <div class="wrap">
-        <div class="section-head"><h2><?= te('How ordering works') ?></h2></div>
-        <ol class="steps">
-            <li class="step">
-                <span class="step-num" aria-hidden="true">1</span>
-                <div><h3><?= te('Pick your dishes') ?></h3><p><?= te('Browse the menu and add what you like to your cart.') ?></p></div>
-            </li>
-            <li class="step">
-                <span class="step-num" aria-hidden="true">2</span>
-                <div><h3><?= te('Tell us where to deliver') ?></h3><p><?= te('Enter your name, address and phone number. No account needed.') ?></p></div>
-            </li>
-            <li class="step">
-                <span class="step-num" aria-hidden="true">3</span>
-                <div><h3><?= te('Follow your order') ?></h3><p><?= te('Use your name and phone number any time to see its status.') ?></p></div>
-            </li>
-        </ol>
+<section class="section home-kitchen">
+    <div class="wrap kitchen-grid">
+        <video class="kitchen-film" controls playsinline preload="none" poster="assets/media/kitchen.webp"
+               aria-label="<?= te('Kitchen and food video') ?>">
+            <source src="assets/media/kitchen-film.mp4" type="video/mp4">
+            <a href="assets/media/kitchen-film.mp4"><?= te('Watch the video') ?></a>
+        </video>
+        <div>
+            <h2><?= te('From the kitchen') ?></h2>
+            <p><?= te('From a quick lunch to an evening craving, find something worth looking forward to.') ?></p>
+            <a class="btn btn-outline btn-sm" href="gallery.php"><?= te('See the gallery') ?> <?= icon('arrow-right') ?></a>
+        </div>
     </div>
 </section>
 
-<section class="section">
+<section class="section home-reviews">
     <div class="wrap">
-        <div class="section-head"><h2><?= te('What customers say') ?></h2></div>
+        <div class="section-head">
+            <h2><?= te($examples ? 'Review examples' : 'What customers say') ?></h2>
+            <a class="btn btn-outline btn-sm" href="view_order.php"><?= te('Write a review') ?></a>
+        </div>
+        <?php if ($examples): ?><p class="muted"><?= te('Fictional examples. Customer reviews will appear here once approved.') ?></p><?php endif; ?>
         <div class="quote-grid">
             <?php foreach ($reviews as $review): ?>
-                <blockquote class="quote">
-                    <p><?= te($review[1]) ?></p>
-                    <footer>
-                        <span class="avatar" aria-hidden="true"><?= e(strtoupper(substr($review[0], 0, 1))) ?></span>
-                        <cite><?= e($review[0]) ?></cite>
-                    </footer>
+                <blockquote class="quote home-quote">
+                    <p class="review-rating" aria-label="<?= (int)$review['rating'] ?>/5"><?= str_repeat('★', (int)$review['rating']) ?><span><?= str_repeat('☆', 5 - (int)$review['rating']) ?></span></p>
+                    <p><?= $examples ? te($review['review_text']) : e($review['review_text']) ?></p>
+                    <footer><cite><?= $examples ? te($review['display_name']) : e($review['display_name']) ?></cite></footer>
                 </blockquote>
             <?php endforeach; ?>
         </div>
+        <?php include __DIR__ . '/includes/location_card.php'; ?>
     </div>
 </section>
 

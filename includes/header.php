@@ -36,7 +36,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
     <link rel="stylesheet" href="assets/css/style.css?v=<?= (int)$assetVersion ?>">
     <script>document.documentElement.className += ' js';</script>
 </head>
-<body class="<?= e($pageClass) ?>">
+<body class="storefront <?= e($pageClass) ?>">
 <a class="skip-link" href="#main"><?= te('Skip to content') ?></a>
 
 <header class="site-header">

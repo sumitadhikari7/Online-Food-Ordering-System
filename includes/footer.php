@@ -10,7 +10,7 @@
         <div>
             <h2 class="footer-title"><?= te('Get in touch') ?></h2>
             <ul class="footer-list">
-                <li><?= icon('pin') ?><span><?= te(SITE_ADDRESS) ?></span></li>
+                <li><?= icon('pin') ?><a href="contact.php"><?= te('Find us') ?></a></li>
                 <li><?= icon('mail') ?><a href="mailto:<?= e(SITE_EMAIL) ?>"><?= e(SITE_EMAIL) ?></a></li>
                 <li><?= icon('phone') ?><a href="tel:<?= e(preg_replace('/[^+0-9]/', '', SITE_PHONE)) ?>"><?= e(SITE_PHONE) ?></a></li>
             </ul>

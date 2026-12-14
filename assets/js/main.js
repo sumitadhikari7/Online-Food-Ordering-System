@@ -3,6 +3,19 @@
   'use strict';
   var doc = document;
 
+  if (window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var reveal = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+          reveal.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    doc.querySelectorAll('.home-featured, .kitchen-grid, .home-quote, .storefront .location-card')
+      .forEach(function (section) { reveal.observe(section); });
+  }
+
   /* Save the theme without reloading an in-progress form. */
   var themeLink = doc.querySelector('.theme-link');
   if (themeLink && window.fetch) {
