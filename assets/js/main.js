@@ -3,6 +3,84 @@
   'use strict';
   var doc = document;
 
+  var hero = doc.querySelector('[data-hero-carousel]');
+  if (hero) {
+    var track = hero.querySelector('[data-hero-track]');
+    var slides = Array.from(hero.querySelectorAll('[data-hero-slide]'));
+    var steps = Array.from(hero.querySelectorAll('[data-hero-step]'));
+    var controls = hero.querySelector('[data-hero-controls]');
+    var rotate = hero.querySelector('[data-hero-rotate]');
+    var playIcon = rotate.querySelector('[data-hero-play]');
+    var pauseIcon = rotate.querySelector('[data-hero-pause]');
+    var heroMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var rotating = !heroMotion.matches && !(navigator.connection && navigator.connection.saveData);
+    var heroVisible = !window.IntersectionObserver;
+    var current = 0;
+    var timer;
+
+    function scheduleSlide() {
+      window.clearTimeout(timer);
+      if (!rotating || !heroVisible || doc.hidden || track.matches(':hover, :focus-within')) return;
+      timer = window.setTimeout(function () {
+        showSlide((current + 1) % slides.length);
+      }, 6500);
+    }
+
+    function showSlide(index) {
+      slides[current].setAttribute('inert', '');
+      slides[current].setAttribute('aria-hidden', 'true');
+      steps[current].removeAttribute('aria-current');
+      current = index;
+      slides[current].removeAttribute('inert');
+      slides[current].removeAttribute('aria-hidden');
+      steps[current].setAttribute('aria-current', 'true');
+      track.style.transform = 'translateX(' + (-100 * current) + '%)';
+      scheduleSlide();
+    }
+
+    function updateRotation() {
+      rotate.setAttribute('aria-label', rotating ? rotate.dataset.pause : rotate.dataset.play);
+      rotate.title = rotate.getAttribute('aria-label');
+      playIcon.hidden = rotating;
+      pauseIcon.hidden = !rotating;
+      scheduleSlide();
+    }
+
+    slides.forEach(function (slide, index) {
+      if (index > 0) slide.setAttribute('aria-hidden', 'true');
+      slide.hidden = false;
+    });
+    steps.forEach(function (button, index) {
+      button.addEventListener('click', function () {
+        rotating = false;
+        showSlide(index);
+        updateRotation();
+      });
+    });
+    rotate.addEventListener('click', function () {
+      rotating = !rotating;
+      updateRotation();
+    });
+    track.addEventListener('mouseenter', scheduleSlide);
+    track.addEventListener('mouseleave', scheduleSlide);
+    track.addEventListener('focusin', scheduleSlide);
+    track.addEventListener('focusout', function () { window.setTimeout(scheduleSlide, 0); });
+    doc.addEventListener('visibilitychange', scheduleSlide);
+    if (window.IntersectionObserver) {
+      var heroObserver = new IntersectionObserver(function (entries) {
+        heroVisible = entries[0].isIntersecting;
+        scheduleSlide();
+      }, { threshold: 0.2 });
+      heroObserver.observe(hero);
+    }
+    heroMotion.addEventListener('change', function () {
+      if (heroMotion.matches) rotating = false;
+      updateRotation();
+    });
+    controls.hidden = false;
+    updateRotation();
+  }
+
   if (window.IntersectionObserver && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var reveal = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {

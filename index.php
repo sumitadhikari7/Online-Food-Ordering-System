@@ -4,6 +4,21 @@ require_once __DIR__ . '/dbconnect.php';
 require_once __DIR__ . '/includes/location.php';
 require_once __DIR__ . '/includes/reviews.php';
 
+$heroSlides = [
+    'momo' => ['title' => 'Momo', 'pattern' => 'momos?|मोमो', 'dish' => null],
+    'burger' => ['title' => 'Burger', 'pattern' => 'burgers?|बर्गर', 'dish' => null],
+    'pizza' => ['title' => 'Pizza', 'pattern' => 'pizzas?|पिज्जा|पिज़्ज़ा', 'dish' => null],
+];
+$offerings = $conn->query("SELECT id, name, price, availability, category FROM foods
+    ORDER BY (availability = 'available') DESC, id");
+foreach ($offerings as $offering) {
+    foreach ($heroSlides as $key => $slide) {
+        if (!$slide['dish'] && preg_match('/(?<![\p{L}\p{N}])(?:' . $slide['pattern'] . ')(?![\p{L}\p{N}])/iu', $offering['name'])) {
+            $heroSlides[$key]['dish'] = $offering;
+        }
+    }
+}
+
 $showcase = $conn->query("SELECT name, price, photo, category FROM foods WHERE availability = 'available'
     ORDER BY id DESC LIMIT 20");
 $featured = [];
@@ -25,18 +40,52 @@ $metaDescription = SITE_NAME . ' - ' . t('Delicious food, delivered to your door
 include __DIR__ . '/includes/header.php';
 ?>
 
-<section class="home-hero">
-    <img class="home-hero-image" src="assets/media/hero-food-spread.webp" alt="<?= te('A spread of pizza, momo, chow mein, and laphing') ?>" fetchpriority="high">
-    <div class="wrap home-hero-content">
-        <div class="home-hero-copy">
-            <a class="hero-location" href="#visit"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></a>
-            <h1><?= te('Big cravings.') ?><br><em><?= te('Bold flavors.') ?></em></h1>
-            <p><?= te('Freshly prepared meals and drinks, delivered right to your door.') ?></p>
-            <div class="hero-actions">
-                <a class="btn home-primary" href="menu.php"><?= te('Explore the menu') ?> <?= icon('arrow-right') ?></a>
-                <a class="btn home-secondary" href="view_order.php"><?= te('Track your order') ?></a>
-            </div>
+<section class="home-hero" data-hero-carousel aria-label="<?= te('Featured dishes') ?>">
+    <h1 class="visually-hidden"><?= te('Big cravings.') ?> <?= te('Bold flavors.') ?></h1>
+    <div class="wrap hero-controls-wrap" data-hero-controls hidden>
+        <div class="hero-controls">
+            <button class="hero-rotate" type="button" data-hero-rotate
+                    data-play="<?= te('Play slideshow') ?>" data-pause="<?= te('Pause slideshow') ?>">
+                <span data-hero-play><?= icon('play') ?></span>
+                <span data-hero-pause hidden><?= icon('pause') ?></span>
+            </button>
+            <?php foreach ($heroSlides as $key => $slide): ?>
+                <button class="hero-step" type="button" data-hero-step aria-controls="hero-<?= e($key) ?>"
+                        aria-label="<?= te('Show {dish}', ['{dish}' => t($slide['title'])]) ?>"
+                        <?= $key === 'momo' ? 'aria-current="true"' : '' ?>></button>
+            <?php endforeach; ?>
         </div>
+    </div>
+    <div class="hero-track" data-hero-track>
+        <?php foreach ($heroSlides as $key => $slide): ?>
+            <?php
+            $first = $key === 'momo';
+            $dish = $slide['dish'];
+            $title = $dish['name'] ?? $slide['title'];
+            $available = $dish && $dish['availability'] === 'available';
+            $menuLink = $dish ? 'menu.php?' . http_build_query(['cat' => food_category($dish)]) . '#dish-' . (int)$dish['id'] : 'menu.php';
+            ?>
+            <article class="hero-slide" id="hero-<?= e($key) ?>" data-hero-slide aria-labelledby="hero-title-<?= e($key) ?>"
+                     <?= $first ? '' : 'hidden inert' ?>>
+                <img class="home-hero-image" src="assets/media/hero-<?= e($key) ?>.webp" alt=""
+                     <?= $first ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"' ?>>
+                <div class="wrap home-hero-content">
+                    <div class="home-hero-copy">
+                        <a class="hero-location" href="#visit"><?= icon('pin') ?> <?= $location ? e($location['address']) : te(SITE_ADDRESS) ?></a>
+                        <h2 class="hero-title" id="hero-title-<?= e($key) ?>"><?= te($title) ?></h2>
+                        <?php if ($available): ?>
+                            <p class="hero-price"><?= e(money($dish['price'])) ?></p>
+                        <?php elseif ($dish): ?>
+                            <p class="hero-price"><?= te('Sold out') ?></p>
+                        <?php endif; ?>
+                        <div class="hero-actions">
+                            <a class="btn home-primary" href="<?= e($menuLink) ?>"><?= te($available ? 'Order now' : 'View menu') ?> <?= icon('arrow-right') ?></a>
+                            <a class="btn home-secondary" href="view_order.php"><?= te('Track your order') ?></a>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
     </div>
 </section>
 
