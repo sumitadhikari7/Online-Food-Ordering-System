@@ -196,7 +196,7 @@ return [
     'Order progress' => 'अर्डरको प्रगति',
     'No items are recorded for this order.' => 'यो अर्डरमा कुनै परिकार दर्ता गरिएको छैन।',
     'Find us' => 'हामीलाई फेला पार्नुहोस्',
-    'Explore our area' => 'हाम्रो क्षेत्र हेर्नुहोस्',
+    'Visit now' => 'अहिले नै आउनुहोस्',
     'Open in OpenStreetMap' => 'OpenStreetMap मा खोल्नुहोस्',
     'Location map' => 'स्थानको नक्सा',
     'Big cravings.' => 'मिठो खान मन लाग्यो?',
