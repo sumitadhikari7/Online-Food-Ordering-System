@@ -747,8 +747,8 @@ p.field-error { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border-radius: var(--r
 .hero-location:hover { color: #fff; background: #492233; }
 .home-hero h1 {
   font-size: clamp(3.2rem, 7.65vw, 7.5rem);
-  line-height: .95;
-  letter-spacing: -.067em;
+  line-height: .99;
+  letter-spacing: -.052em;
   margin-bottom: .26em;
   text-wrap: balance;
 }
@@ -948,6 +948,7 @@ p.field-error { margin: 0 0 1rem; padding: 0.7rem 0.9rem; border-radius: var(--r
   .home-featured { grid-template-columns: 1fr; }
   .home-categories a { flex: 1 1 43%; }
   .home-hero h1 { font-size: clamp(2.65rem, 13vw, 4.3rem); }
+  .home-hero .btn { min-height: 48px; padding-inline: .85rem; }
   .home-dish-photo { aspect-ratio: 5 / 3; }
   .storefront .dish-grid, .home-page .quote-grid { grid-template-columns: minmax(0, 1fr); }
 }
