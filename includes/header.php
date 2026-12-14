@@ -42,7 +42,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
 <header class="site-header">
     <div class="wrap header-bar">
         <a class="brand" href="index.php" aria-label="<?= te('{brand} home', ['{brand}' => SITE_NAME]) ?>">
-            <img class="brand-mark" src="assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?>
+            <img class="brand-mark" src="assets/media/bhokluma-mark.png" width="52" height="52" alt="">
         </a>
 
         <nav id="site-nav" class="site-nav" aria-label="<?= te('Main navigation') ?>">

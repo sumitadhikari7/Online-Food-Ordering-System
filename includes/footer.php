@@ -3,7 +3,9 @@
 <footer class="site-footer">
     <div class="wrap footer-grid">
         <div class="footer-about">
-            <a class="brand" href="index.php"><img class="brand-mark" src="assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?></a>
+            <a class="brand" href="index.php" aria-label="<?= te('{brand} home', ['{brand}' => SITE_NAME]) ?>">
+                <img class="brand-mark" src="assets/media/bhokluma-mark.png" width="52" height="52" alt="">
+            </a>
             <p><?= te(SITE_TAGLINE) ?>. <?= te('Freshly made and brought to your door.') ?></p>
         </div>
 

@@ -33,12 +33,12 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="admin-shell">
     <header class="admin-top">
-        <a class="brand" href="index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?> <small>Admin</small></a>
+        <a class="brand" href="index.php" aria-label="<?= e(SITE_NAME) ?> Admin Dashboard"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="52" height="52" alt=""> <small>Admin</small></a>
         <button class="side-toggle" type="button" aria-expanded="false" aria-controls="admin-nav" aria-label="Open menu"><?= icon('menu') ?></button>
     </header>
 
     <aside id="admin-nav" class="admin-side">
-        <a class="brand" href="index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?> <small>Admin</small></a>
+        <a class="brand" href="index.php" aria-label="<?= e(SITE_NAME) ?> Admin Dashboard"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="52" height="52" alt=""> <small>Admin</small></a>
         <nav class="admin-nav" aria-label="Admin">
             <?php foreach ($adminNav as $key => $item): ?>
                 <a href="<?= e($item[0]) ?>"<?= $adminActive === $key ? ' class="is-active" aria-current="page"' : '' ?>>

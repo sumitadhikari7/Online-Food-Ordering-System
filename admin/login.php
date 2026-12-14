@@ -75,7 +75,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 </head>
 <body class="login-page">
     <main class="login-card" id="main">
-        <a class="brand" href="../index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?></a>
+        <a class="brand" href="../index.php" aria-label="<?= e(SITE_NAME) ?> home">
+            <img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="52" height="52" alt="">
+        </a>
         <h1>Admin login</h1>
         <p class="muted">Sign in to manage orders, the menu and messages.</p>
 
