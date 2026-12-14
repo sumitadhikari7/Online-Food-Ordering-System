@@ -42,10 +42,12 @@ include __DIR__ . '/includes/header.php';
                 <a class="btn home-secondary" href="view_order.php"><?= te('Track your order') ?></a>
             </div>
         </div>
-        <figure class="home-hero-photo">
-            <img src="assets/media/momo-hero.webp" alt="<?= te('Steamed momo with tomato achar') ?>" fetchpriority="high">
-            <figcaption><strong><?= te('Momo') ?></strong><span><?= te('with tomato achar') ?></span></figcaption>
-        </figure>
+        <div class="hero-display">
+            <figure class="home-hero-photo">
+                <img src="assets/media/momo-hero.webp" alt="<?= te('Steamed momo with tomato achar') ?>" fetchpriority="high">
+                <figcaption><strong><?= te('Momo') ?></strong><span><?= te('with tomato achar') ?></span></figcaption>
+            </figure>
+        </div>
     </div>
 </section>
 
@@ -73,12 +75,14 @@ include __DIR__ . '/includes/header.php';
 
 <section class="section home-kitchen">
     <div class="wrap kitchen-grid">
-        <video class="kitchen-film" controls playsinline preload="none" poster="assets/media/kitchen.webp"
-               aria-label="<?= te('Kitchen and food video') ?>">
-            <source src="assets/media/kitchen-film.mp4" type="video/mp4">
-            <a href="assets/media/kitchen-film.mp4"><?= te('Watch the video') ?></a>
-        </video>
-        <div>
+        <div class="kitchen-screen">
+            <video class="kitchen-film" controls playsinline preload="none" poster="assets/media/kitchen-stage.webp"
+                   aria-label="<?= te('Kitchen and food video') ?>">
+                <source src="assets/media/kitchen-film.mp4" type="video/mp4">
+                <a href="assets/media/kitchen-film.mp4"><?= te('Watch the video') ?></a>
+            </video>
+        </div>
+        <div class="kitchen-copy">
             <h2><?= te('From the kitchen') ?></h2>
             <p><?= te('From a quick lunch to an evening craving, find something worth looking forward to.') ?></p>
             <a class="btn btn-outline btn-sm" href="gallery.php"><?= te('See the gallery') ?> <?= icon('arrow-right') ?></a>

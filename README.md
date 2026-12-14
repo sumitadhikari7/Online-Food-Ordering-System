@@ -27,7 +27,7 @@ For an existing installation, select its database in phpMyAdmin and import `data
 
 - Open **Admin → Location** to set the public address and map pin. Until a pin is saved, the homepage and Contact page show an overview of Kathmandu.
 - Customers can open **Your orders**, find a completed order, and submit one review with their chosen display name and permission to publish. Use **Admin → Reviews** to publish or hide submissions. Clearly labeled fictional examples appear while there are no published reviews.
-- The bundled homepage video is a silent montage of the two generated food and kitchen photographs. The video loads on demand.
+- The bundled homepage video is a six-second silent 3D animation of a golden momo rotating on a lit turntable. The video loads on demand.
 
 ## Live order updates
 
