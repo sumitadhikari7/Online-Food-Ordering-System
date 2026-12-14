@@ -21,6 +21,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title><?= e($adminTitle) ?> | <?= e(SITE_NAME) ?> Admin</title>
+    <link rel="icon" type="image/png" href="../assets/media/bhokluma-mark.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
@@ -32,12 +33,12 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/admin.css') ?: 1;
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="admin-shell">
     <header class="admin-top">
-        <a class="brand" href="index.php"><span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?> <small>Admin</small></a>
+        <a class="brand" href="index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?> <small>Admin</small></a>
         <button class="side-toggle" type="button" aria-expanded="false" aria-controls="admin-nav" aria-label="Open menu"><?= icon('menu') ?></button>
     </header>
 
     <aside id="admin-nav" class="admin-side">
-        <a class="brand" href="index.php"><span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?> <small>Admin</small></a>
+        <a class="brand" href="index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?> <small>Admin</small></a>
         <nav class="admin-nav" aria-label="Admin">
             <?php foreach ($adminNav as $key => $item): ?>
                 <a href="<?= e($item[0]) ?>"<?= $adminActive === $key ? ' class="is-active" aria-current="page"' : '' ?>>

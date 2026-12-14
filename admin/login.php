@@ -66,15 +66,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Admin login | <?= e(SITE_NAME) ?></title>
+    <link rel="icon" type="image/png" href="../assets/media/bhokluma-mark.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/style.css">
-    <link rel="stylesheet" href="assets/admin.css">
+    <link rel="stylesheet" href="../assets/css/style.css?v=<?= (int)filemtime(__DIR__ . '/../assets/css/style.css') ?>">
+    <link rel="stylesheet" href="assets/admin.css?v=<?= (int)filemtime(__DIR__ . '/assets/admin.css') ?>">
 </head>
 <body class="login-page">
     <main class="login-card" id="main">
-        <a class="brand" href="../index.php"><span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?></a>
+        <a class="brand" href="../index.php"><img class="brand-mark" src="../assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?></a>
         <h1>Admin login</h1>
         <p class="muted">Sign in to manage orders, the menu and messages.</p>
 

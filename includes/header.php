@@ -29,7 +29,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
     <meta name="theme-color" content="<?= $dark ? '#171311' : '#FFB81C' ?>">
     <title><?= e($pageTitle) ?><?= $pageTitle === SITE_NAME ? '' : ' | ' . e(SITE_NAME) ?></title>
     <meta name="description" content="<?= e($metaDescription) ?>">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23FFB81C'/%3E%3Ctext x='50' y='70' font-size='58' text-anchor='middle'%3E%F0%9F%8D%9C%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/png" href="assets/media/bhokluma-mark.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&amp;family=Figtree:wght@400;500;600;700&amp;family=Noto+Sans+Devanagari:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
@@ -42,7 +42,7 @@ $assetVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: 1;
 <header class="site-header">
     <div class="wrap header-bar">
         <a class="brand" href="index.php" aria-label="<?= te('{brand} home', ['{brand}' => SITE_NAME]) ?>">
-            <span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?>
+            <img class="brand-mark" src="assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?>
         </a>
 
         <nav id="site-nav" class="site-nav" aria-label="<?= te('Main navigation') ?>">

@@ -3,7 +3,7 @@
 <footer class="site-footer">
     <div class="wrap footer-grid">
         <div class="footer-about">
-            <a class="brand" href="index.php"><span class="brand-dot" aria-hidden="true"></span><?= e(SITE_NAME) ?></a>
+            <a class="brand" href="index.php"><img class="brand-mark" src="assets/media/bhokluma-mark.png" width="42" height="42" alt=""><?= e(SITE_NAME) ?></a>
             <p><?= te(SITE_TAGLINE) ?>. <?= te('Freshly made and brought to your door.') ?></p>
         </div>
 

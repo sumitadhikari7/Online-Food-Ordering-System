@@ -10,7 +10,7 @@ body.admin { display: block; background: var(--sand); --header-h: 60px; }
 }
 .admin-top .brand, .admin-side .brand { color: #fff; font-size: 1.3rem; }
 .brand small { font-family: var(--font-body); font-size: 0.8rem; font-weight: 600; color: var(--marigold); margin-left: 0.15rem; }
-.admin-top .brand-dot, .admin-side .brand-dot { background: var(--marigold); box-shadow: 0 0 0 4px var(--chili); }
+.admin-top .brand-mark, .admin-side .brand-mark { width: 36px; height: 36px; }
 .side-toggle {
   display: none; place-items: center; width: 44px; height: 44px; border-radius: 50%;
   border: 1.5px solid rgba(255, 255, 255, 0.5); background: transparent; color: #fff; cursor: pointer;
